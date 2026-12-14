@@ -37,7 +37,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Main Headline */}
           <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl xl:text-[52px] font-extrabold text-[#0B132B] dark:text-white tracking-tight leading-[1.15]">
-            Xử lý tài liệu dễ dàng{' '}
+            Xử lý tài liệu thông minh{' '}
             <span className="block sm:inline">
               cùng{' '}
               <span className="bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#6366F1] dark:from-blue-400 dark:via-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">
@@ -48,9 +48,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Subtitle */}
           <p className="text-[15px] sm:text-lg text-slate-600 dark:text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-            Chuyển đổi PDF, chỉnh sửa Word, bảo vệ tài liệu và sử dụng nhiều công cụ văn phòng hữu ích ngay trên trình duyệt. Nhanh chóng –{' '}
+            Chuyển đổi, chỉnh sửa, bảo mật và tối ưu tài liệu ngay trên trình duyệt.{' '}
             <span className="font-semibold text-[#2563EB] dark:text-blue-400">
-              An toàn – Hoàn toàn miễn phí!
+              Đơn giản, nhanh chóng và thuận tiện cho công việc hằng ngày.
             </span>
           </p>
 
@@ -62,7 +62,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] hover:from-[#1D4ED8] hover:to-[#4338CA] text-white font-semibold text-sm sm:text-[15px] shadow-lg shadow-blue-600/25 hover:shadow-xl hover:shadow-blue-600/30 active:scale-[0.98] transition-all duration-200 cursor-pointer"
             >
               <UploadCloud className="w-4 h-4 shrink-0" />
-              <span>Khám phá công cụ ngay</span>
+              <span>Khám phá công cụ</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
 
@@ -74,7 +74,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span className="w-5 h-5 rounded-full bg-[#0B132B] dark:bg-blue-500 text-white flex items-center justify-center shrink-0">
                 <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
               </span>
-              <span>Xem hướng dẫn</span>
+              <span>Tìm hiểu cách sử dụng</span>
             </button>
           </div>
         </div>

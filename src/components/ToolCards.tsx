@@ -7,23 +7,21 @@ import {
   ToolCategoryMeta,
 } from '../data/tools';
 import { ToolIcon } from './ToolIcon';
+import { AppLink } from '../routes/RouterContext';
 
 interface ToolCardProps {
   tool: ExtendedToolItem;
-  onSelectTool: (id: ToolId) => void;
   featuredWide?: boolean;
 }
 
 export const ToolCard: React.FC<ToolCardProps> = ({
   tool,
-  onSelectTool,
   featuredWide = false,
 }) => {
   if (featuredWide) {
     return (
-      <button
-        type="button"
-        onClick={() => onSelectTool(tool.id)}
+      <AppLink
+        to={tool.id}
         className="w-full text-left group relative bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-lg hover:shadow-blue-950/5 hover:-translate-y-0.5 hover:border-blue-300 dark:hover:border-blue-500/60 transition-all duration-200 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4"
       >
         <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
@@ -73,14 +71,13 @@ export const ToolCard: React.FC<ToolCardProps> = ({
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </span>
         </div>
-      </button>
+      </AppLink>
     );
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelectTool(tool.id)}
+    <AppLink
+      to={tool.id}
       className="w-full text-left group relative bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-lg hover:shadow-blue-950/5 hover:-translate-y-0.5 hover:border-blue-300 dark:hover:border-blue-500/60 transition-all duration-200 cursor-pointer flex items-center justify-between gap-3.5 h-full"
     >
       <div className="flex items-start gap-3.5 min-w-0 flex-1">
@@ -107,11 +104,10 @@ export const ToolCard: React.FC<ToolCardProps> = ({
         </div>
       </div>
 
-      {/* Circular Right Arrow matching reference UI */}
       <span className="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 group-hover:bg-[#2563EB] text-[#2563EB] dark:text-blue-400 group-hover:text-white border border-slate-200/70 dark:border-slate-700 group-hover:border-[#2563EB] flex items-center justify-center shrink-0 transition-colors">
         <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
       </span>
-    </button>
+    </AppLink>
   );
 };
 
@@ -119,7 +115,7 @@ interface ToolCardsProps {
   tools: ExtendedToolItem[];
   selectedCategory: string;
   searchQuery: string;
-  onSelectTool: (id: ToolId) => void;
+  onSelectTool?: (id: ToolId) => void;
   onResetFilters: () => void;
 }
 
@@ -127,7 +123,6 @@ export const ToolCards: React.FC<ToolCardsProps> = ({
   tools,
   selectedCategory,
   searchQuery,
-  onSelectTool,
   onResetFilters,
 }) => {
   const isFilteredView = searchQuery.trim().length > 0 || selectedCategory !== 'all';
@@ -157,7 +152,6 @@ export const ToolCards: React.FC<ToolCardsProps> = ({
     );
   }
 
-  // Filtered view (search active or single category tab selected)
   if (isFilteredView) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -165,7 +159,6 @@ export const ToolCards: React.FC<ToolCardsProps> = ({
           <ToolCard
             key={tool.id}
             tool={tool}
-            onSelectTool={onSelectTool}
             featuredWide={tools.length === 1}
           />
         ))}
@@ -173,14 +166,12 @@ export const ToolCards: React.FC<ToolCardsProps> = ({
     );
   }
 
-  // Grouped View across all 5 categories
   const renderCategoryGroup = (category: ToolCategoryMeta, groupIndex: number) => {
     const groupTools = tools.filter((t) => t.category === category.id);
     if (groupTools.length === 0) return null;
 
     return (
       <div key={category.id} className="space-y-3.5">
-        {/* Category Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-2 border-b border-blue-100/80 dark:border-slate-800">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span
@@ -200,21 +191,12 @@ export const ToolCards: React.FC<ToolCardsProps> = ({
           </span>
         </div>
 
-        {/* Horizontal Tool Cards */}
         {groupTools.length === 1 ? (
-          <ToolCard
-            tool={groupTools[0]}
-            onSelectTool={onSelectTool}
-            featuredWide={true}
-          />
+          <ToolCard tool={groupTools[0]} featuredWide={true} />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {groupTools.map((tool) => (
-              <ToolCard
-                key={tool.id}
-                tool={tool}
-                onSelectTool={onSelectTool}
-              />
+              <ToolCard key={tool.id} tool={tool} />
             ))}
           </div>
         )}

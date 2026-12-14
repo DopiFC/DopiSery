@@ -35,7 +35,7 @@ export const SearchTools: React.FC<SearchToolsProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Tìm kiếm công cụ: Word, mật khẩu, gộp, tách, OCR..."
+            placeholder="Tìm công cụ bạn cần: PDF sang Word, gộp PDF, nén PDF..."
             aria-label="Tìm kiếm công cụ DopiSery"
             className="w-full pl-12 pr-24 sm:pr-28 py-3.5 sm:py-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm sm:text-[15px] text-[#0F172A] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-sm focus:border-blue-500 dark:focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
           />

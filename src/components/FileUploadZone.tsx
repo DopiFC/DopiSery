@@ -136,13 +136,13 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#4F46E5] hover:from-[#1D4ED8] hover:to-[#4338CA] text-white text-xs sm:text-sm font-semibold shadow-md shadow-blue-600/20 transition">
             <UploadCloud className="w-4 h-4" />
-            Chọn tệp từ máy tính / điện thoại
+            <span>{icon === 'pdf' ? 'Chọn tệp PDF từ thiết bị' : 'Chọn tệp từ máy tính / điện thoại'}</span>
           </div>
 
           <p className="text-[11px] text-slate-400 dark:text-slate-500">
-            {multiple ? 'Hỗ trợ chọn nhiều tệp cùng lúc' : 'Xử lý an toàn'} • Tối đa {maxSizeMB}MB • 100% Client-Side
+            {multiple ? 'Hỗ trợ chọn nhiều tệp cùng lúc' : 'Hỗ trợ kéo thả trực tiếp'} • Tối đa {maxSizeMB}MB • Xử lý trực tiếp trên trình duyệt
           </p>
         </div>
       </div>

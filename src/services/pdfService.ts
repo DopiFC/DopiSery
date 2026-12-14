@@ -12,9 +12,21 @@ import {
 import { createOcrSession, OcrSession, OcrLanguage } from './ocrService';
 import { getAssetUrl } from '../utils/assetUtils';
 
-// Configure pdf.js worker
+// Configure pdf.js worker against VITE BASE_URL (/DopiSery/pdf.worker.min.mjs)
 if (typeof window !== 'undefined') {
   pdfjsLib.GlobalWorkerOptions.workerSrc = getAssetUrl('pdf.worker.min.mjs');
+}
+
+export interface PdfPageInspection {
+  pageNumber: number;
+  hasText: boolean;
+  isBlank: boolean;
+  hasImages: boolean;
+  textLength: number;
+  meaningfulChars: number;
+  width: number;
+  height: number;
+  rotation: number;
 }
 
 export interface PdfDocumentInfo {
@@ -22,13 +34,7 @@ export interface PdfDocumentInfo {
   fileName: string;
   fileSize: number;
   isEncrypted: boolean;
-  pagesInfo: {
-    pageNumber: number;
-    hasText: boolean;
-    textLength: number;
-    width: number;
-    height: number;
-  }[];
+  pagesInfo: PdfPageInspection[];
 }
 
 export interface PageProcessingProgress {
@@ -49,49 +55,200 @@ export interface ConversionPerformanceTiming {
   totalMs: number;
   ocrPagesRun: number;
   nativePagesRun: number;
+  blankPagesSkipped: number;
 }
 
 export type ConversionMode = 'fast' | 'layout';
 
+const PDF_CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE-\uFFFF]/g;
+
+function sanitizeText(raw: string): string {
+  return raw
+    .normalize('NFC')
+    .replace(/\uFB01/g, 'fi')
+    .replace(/\uFB02/g, 'fl')
+    .replace(PDF_CONTROL_CHARS_RE, '');
+}
+
+function countMeaningfulChars(text: string): number {
+  const matches = text.match(/[\p{L}\p{N}]/gu);
+  return matches ? matches.length : 0;
+}
+
+function validatePdfSignature(bytes: Uint8Array): void {
+  if (!bytes || bytes.length < 8) {
+    throw new Error('Tệp quá nhỏ hoặc rỗng, không phải tài liệu PDF hợp lệ.');
+  }
+  const headLen = Math.min(1024, bytes.length);
+  let headerStr = '';
+  for (let i = 0; i < headLen; i++) {
+    headerStr += String.fromCharCode(bytes[i]);
+  }
+  if (!headerStr.includes('%PDF-')) {
+    throw new Error('Tệp không đúng định dạng PDF hợp lệ (không tìm thấy chữ ký %PDF-).');
+  }
+}
+
+async function pageHasPaintedImages(page: pdfjsLib.PDFPageProxy): Promise<boolean> {
+  try {
+    const opList = await page.getOperatorList();
+    const ops = pdfjsLib.OPS;
+    for (let i = 0; i < opList.fnArray.length; i++) {
+      const fn = opList.fnArray[i];
+      if (
+        fn === ops.paintImageXObject ||
+        fn === ops.paintInlineImageXObject ||
+        fn === ops.paintImageMaskXObject ||
+        fn === ops.paintImageXObjectRepeat
+      ) {
+        return true;
+      }
+    }
+  } catch {
+    // Fallback conservatively if operator list unavailable
+  }
+  return false;
+}
+
+interface OpenedPdf {
+  pdfDoc: pdfjsLib.PDFDocumentProxy;
+  cleanup: () => Promise<void>;
+}
+
+async function openPdfDocument(
+  bytes: Uint8Array,
+  signal?: AbortSignal,
+  timeoutMs = 45000
+): Promise<OpenedPdf> {
+  validatePdfSignature(bytes);
+
+  if (signal?.aborted) {
+    throw new Error('Tác vụ đã được hủy.');
+  }
+
+  // Pass a copy so PDF.js worker transfer doesn't mutate caller's buffer unexpectedly
+  const dataCopy = new Uint8Array(bytes);
+  const loadingTask = pdfjsLib.getDocument({
+    data: dataCopy,
+    cMapUrl: getAssetUrl('cmaps/'),
+    cMapPacked: true,
+    standardFontDataUrl: getAssetUrl('standard_fonts/'),
+    useSystemFonts: true,
+    verbosity: 0,
+  });
+
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let aborted = false;
+
+  const onAbort = () => {
+    aborted = true;
+    try {
+      void loadingTask.destroy();
+    } catch {
+      // ignore
+    }
+  };
+  signal?.addEventListener('abort', onAbort, { once: true });
+
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      try {
+        void loadingTask.destroy();
+      } catch {
+        // ignore
+      }
+      reject(
+        new Error(
+          'Hết thời gian nạp PDF: Tệp PDF quá lớn hoặc cấu trúc bên trong bị lỗi không phản hồi.'
+        )
+      );
+    }, timeoutMs);
+  });
+
+  try {
+    const pdfDoc = await Promise.race([loadingTask.promise, timeoutPromise]);
+    if (aborted || signal?.aborted) {
+      await pdfDoc.destroy();
+      throw new Error('Tác vụ đã được hủy.');
+    }
+
+    return {
+      pdfDoc,
+      cleanup: async () => {
+        try {
+          await pdfDoc.destroy();
+        } catch {
+          // ignore cleanup errors
+        }
+      },
+    };
+  } catch (err: unknown) {
+    try {
+      void loadingTask.destroy();
+    } catch {
+      // ignore
+    }
+    if (aborted || signal?.aborted) {
+      throw new Error('Tác vụ đã được hủy.');
+    }
+    throw err;
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
 /**
- * Loads a PDF file and inspects basic metadata and text presence per page.
+ * Loads a PDF file and inspects metadata, rotation, images, and text presence per page.
+ * Distinguishes native text pages, scanned image pages, and blank pages accurately.
  */
 export async function inspectPdfFile(file: File): Promise<PdfDocumentInfo> {
   const arrayBuffer = await file.arrayBuffer();
-  
+  const bytes = new Uint8Array(arrayBuffer);
+
+  let opened: OpenedPdf | null = null;
   try {
-    const loadingTask = pdfjsLib.getDocument({
-      data: new Uint8Array(arrayBuffer),
-      cMapUrl: getAssetUrl('cmaps/'),
-      cMapPacked: true,
-      standardFontDataUrl: getAssetUrl('standard_fonts/'),
-    });
-
-    // 20-second timeout guard to prevent infinite hang on corrupted files
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('Hết thời gian chờ (Timeout): Tệp PDF có thể bị hỏng hoặc chứa cấu trúc bất thường.')), 20000)
-    );
-
-    const pdfDoc = await Promise.race([loadingTask.promise, timeoutPromise]);
+    opened = await openPdfDocument(bytes, undefined, 30000);
+    const { pdfDoc } = opened;
     const numPages = pdfDoc.numPages;
-    const pagesInfo = [];
+    const pagesInfo: PdfPageInspection[] = [];
 
     for (let i = 1; i <= numPages; i++) {
       const page = await pdfDoc.getPage(i);
-      const textContent = await page.getTextContent();
-      const textLength = textContent.items.reduce((acc, item: unknown) => {
-        const textItem = item as { str?: string };
-        return acc + (textItem.str?.length || 0);
-      }, 0);
+      try {
+        const textContent = await page.getTextContent();
+        const combinedText = textContent.items
+          .map((item: unknown) => (item as { str?: string }).str || '')
+          .join(' ')
+          .trim();
 
-      const viewport = page.getViewport({ scale: 1 });
-      pagesInfo.push({
-        pageNumber: i,
-        hasText: textLength > 20, // Has real text layer
-        textLength,
-        width: viewport.width,
-        height: viewport.height,
-      });
+        const meaningfulChars = countMeaningfulChars(combinedText);
+        const textLength = combinedText.length;
+        const hasImages = await pageHasPaintedImages(page);
+        const viewport = page.getViewport({ scale: 1 });
+
+        // Classify page:
+        // - If meaningfulChars >= 25 (or >= 10 when no image overlay exists), treat as native text.
+        // - If meaningfulChars === 0 and no images, it's blank.
+        // - Otherwise (image page with 0 or minimal header/watermark text), mark hasText: false for OCR.
+        const isBlank = meaningfulChars === 0 && !hasImages;
+        const hasText =
+          meaningfulChars >= 25 || (meaningfulChars >= 8 && !hasImages);
+
+        pagesInfo.push({
+          pageNumber: i,
+          hasText,
+          isBlank,
+          hasImages,
+          textLength,
+          meaningfulChars,
+          width: Math.round(viewport.width),
+          height: Math.round(viewport.height),
+          rotation: page.rotate || 0,
+        });
+      } finally {
+        page.cleanup();
+      }
     }
 
     return {
@@ -102,8 +259,14 @@ export async function inspectPdfFile(file: File): Promise<PdfDocumentInfo> {
       pagesInfo,
     };
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('password') || msg.includes('Password')) {
+    const errObj = err as { name?: string; message?: string };
+    const name = errObj?.name || '';
+    const msg = errObj?.message || String(err);
+
+    if (
+      name === 'PasswordException' ||
+      msg.toLowerCase().includes('password')
+    ) {
       return {
         numPages: 0,
         fileName: file.name,
@@ -112,12 +275,22 @@ export async function inspectPdfFile(file: File): Promise<PdfDocumentInfo> {
         pagesInfo: [],
       };
     }
-    throw new Error(`Không thể đọc tài liệu PDF: ${msg}`);
+
+    if (name === 'InvalidPDFException' || msg.includes('Invalid PDF')) {
+      throw new Error('Tệp PDF bị hỏng hoặc không đúng cấu trúc chuẩn PDF.');
+    }
+
+    throw new Error(msg.startsWith('Không thể') || msg.startsWith('Tệp') ? msg : `Không thể đọc tài liệu PDF: ${msg}`);
+  } finally {
+    if (opened) {
+      await opened.cleanup();
+    }
   }
 }
 
 /**
  * Renders a specific page to an HTML Canvas (used for OCR and page thumbnails).
+ * Applies white background and cleans up page resources.
  */
 export async function renderPageToCanvas(
   pdfDoc: pdfjsLib.PDFDocumentProxy,
@@ -125,37 +298,33 @@ export async function renderPageToCanvas(
   scale = 1.8
 ): Promise<HTMLCanvasElement> {
   const page = await pdfDoc.getPage(pageNumber);
-  const viewport = page.getViewport({ scale });
+  try {
+    const viewport = page.getViewport({ scale });
 
-  const canvas = document.createElement('canvas');
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
-  const ctx = canvas.getContext('2d');
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+    const ctx = canvas.getContext('2d', { alpha: false });
 
-  if (!ctx) {
-    throw new Error('Canvas 2D context not available');
+    if (!ctx) {
+      throw new Error('Trình duyệt không hỗ trợ Canvas 2D context.');
+    }
+
+    // Solid white background improves OCR accuracy
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    await page.render({
+      canvasContext: ctx,
+      viewport,
+    }).promise;
+
+    return canvas;
+  } finally {
+    page.cleanup();
   }
-
-  // White background
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // Render
-  const renderContext = {
-    canvasContext: ctx,
-    viewport: viewport,
-    canvas: canvas,
-  };
-
-  await page.render(renderContext).promise;
-  return canvas;
 }
 
-/**
- * Extracts and converts PDF pages into editable HTML for the Word editor.
- * Accurately classifies native text vs scan pages, uses Tesseract.js when needed,
- * and maintains headings, paragraphs, and page breaks.
- */
 export interface ConvertPdfOptions {
   ocrLanguage?: OcrLanguage;
   forceOcr?: boolean;
@@ -169,18 +338,519 @@ export interface ConvertPdfResult {
   totalPages: number;
   ocrPagesCount: number;
   nativePagesCount: number;
+  blankPagesCount: number;
   timing: ConversionPerformanceTiming;
+}
+
+interface PositionedTextRun {
+  str: string;
+  x: number;
+  y: number;
+  width: number;
+  fontSize: number;
+  isBold: boolean;
+  isItalic: boolean;
+}
+
+interface LineSegment {
+  text: string;
+  x: number;
+  endX: number;
+  fontSize: number;
+  isBold: boolean;
+  isItalic: boolean;
+}
+
+interface VisualLine {
+  y: number;
+  fontSize: number;
+  segments: LineSegment[];
+}
+
+function buildVisualLines(
+  runs: PositionedTextRun[]
+): VisualLine[] {
+  if (runs.length === 0) return [];
+
+  // Sort top-to-bottom (increasing visualY), then left-to-right
+  const sorted = [...runs].sort((a, b) => a.y - b.y || a.x - b.x);
+  const lines: Array<{ y: number; fontSize: number; items: PositionedTextRun[] }> = [];
+
+  for (const item of sorted) {
+    const tol = Math.max(3, item.fontSize * 0.35);
+    let line = lines.find((l) => Math.abs(l.y - item.y) <= tol);
+    if (!line) {
+      line = { y: item.y, fontSize: item.fontSize, items: [] };
+      lines.push(line);
+    } else {
+      // Running average Y keeps baseline stable across multi-size runs
+      line.fontSize = Math.max(line.fontSize, item.fontSize);
+    }
+    line.items.push(item);
+  }
+
+  lines.sort((a, b) => a.y - b.y);
+
+  return lines
+    .map((line) => {
+      line.items.sort((a, b) => a.x - b.x);
+      const segments: LineSegment[] = [];
+      let currentSeg: {
+        items: PositionedTextRun[];
+        startX: number;
+        endX: number;
+        maxFont: number;
+        boldChars: number;
+        italicChars: number;
+        totalChars: number;
+      } | null = null;
+
+      for (const item of line.items) {
+        const cleanStr = sanitizeText(item.str);
+        if (!cleanStr) continue;
+
+        const itemEndX = item.x + item.width;
+
+        if (!currentSeg) {
+          currentSeg = {
+            items: [item],
+            startX: item.x,
+            endX: itemEndX,
+            maxFont: item.fontSize,
+            boldChars: item.isBold ? cleanStr.trim().length : 0,
+            italicChars: item.isItalic ? cleanStr.trim().length : 0,
+            totalChars: cleanStr.trim().length,
+          };
+          continue;
+        }
+
+        const gap = item.x - currentSeg.endX;
+        const columnSplitThreshold = Math.max(18, currentSeg.maxFont * 1.55);
+
+        if (gap > columnSplitThreshold) {
+          segments.push(finalizeSegment(currentSeg));
+          currentSeg = {
+            items: [item],
+            startX: item.x,
+            endX: itemEndX,
+            maxFont: item.fontSize,
+            boldChars: item.isBold ? cleanStr.trim().length : 0,
+            italicChars: item.isItalic ? cleanStr.trim().length : 0,
+            totalChars: cleanStr.trim().length,
+          };
+        } else {
+          currentSeg.items.push(item);
+          currentSeg.endX = Math.max(currentSeg.endX, itemEndX);
+          currentSeg.maxFont = Math.max(currentSeg.maxFont, item.fontSize);
+          const len = cleanStr.trim().length;
+          currentSeg.totalChars += len;
+          if (item.isBold) currentSeg.boldChars += len;
+          if (item.isItalic) currentSeg.italicChars += len;
+        }
+      }
+
+      if (currentSeg) {
+        segments.push(finalizeSegment(currentSeg));
+      }
+
+      return {
+        y: line.y,
+        fontSize: line.fontSize,
+        segments: segments.filter((s) => s.text.length > 0),
+      };
+    })
+    .filter((l) => l.segments.length > 0);
+}
+
+function finalizeSegment(seg: {
+  items: PositionedTextRun[];
+  startX: number;
+  endX: number;
+  maxFont: number;
+  boldChars: number;
+  italicChars: number;
+  totalChars: number;
+}): LineSegment {
+  let combined = '';
+  let prev: PositionedTextRun | null = null;
+
+  for (const item of seg.items) {
+    const part = sanitizeText(item.str);
+    if (!part) continue;
+
+    if (prev) {
+      const gap = item.x - (prev.x + prev.width);
+      const spaceThreshold = Math.max(1.3, prev.fontSize * 0.2);
+      const needsSpace =
+        gap > spaceThreshold &&
+        !/\s$/.test(combined) &&
+        !/^\s/.test(part);
+
+      combined += (needsSpace ? ' ' : '') + part;
+    } else {
+      combined = part;
+    }
+    prev = item;
+  }
+
+  const trimmed = combined.replace(/\s+/g, ' ').trim();
+  return {
+    text: trimmed,
+    x: seg.startX,
+    endX: seg.endX,
+    fontSize: seg.maxFont,
+    isBold: seg.totalChars > 0 && seg.boldChars / seg.totalChars >= 0.7,
+    isItalic: seg.totalChars > 0 && seg.italicChars / seg.totalChars >= 0.7,
+  };
+}
+
+function formatRunsToHtmlBlocks(
+  runs: PositionedTextRun[],
+  pageWidth: number,
+  mode: ConversionMode
+): string {
+  const lines = buildVisualLines(runs);
+  if (lines.length === 0) return '';
+
+  const allFontSizes = lines
+    .map((l) => l.fontSize)
+    .filter((s) => s > 0)
+    .sort((a, b) => a - b);
+  // Use 45th-percentile median so large H1 titles do not inflate body paragraph thresholds
+  const avgFontSize =
+    allFontSizes.length > 0
+      ? allFontSizes[Math.floor(allFontSizes.length * 0.45)]
+      : 12;
+
+  // Detect 2-column prose layout (both staggered-Y and same-Y two-column pages)
+  const midX = pageWidth * 0.5;
+  const threePlusColLines = lines.filter((l) => l.segments.length >= 3);
+
+  const leftOnlyLines = lines.filter(
+    (l) => l.segments.length === 1 && l.segments[0].endX < midX + 8
+  );
+  const rightOnlyLines = lines.filter(
+    (l) => l.segments.length === 1 && l.segments[0].x > midX - 8
+  );
+  const twoColAlignedProseLines = lines.filter((l) => {
+    if (l.segments.length !== 2) return false;
+    const [leftSeg, rightSeg] = l.segments;
+    const gutterGap = rightSeg.x - leftSeg.endX;
+    const straddlesCenter =
+      leftSeg.endX < midX + 24 &&
+      rightSeg.x > midX - 24 &&
+      gutterGap >= Math.max(20, pageWidth * 0.035);
+    if (!straddlesCenter) return false;
+    // Distinguish prose columns (multi-word/longer lines) from short key-value table cells
+    const leftWords = leftSeg.text.split(/\s+/).length;
+    const rightWords = rightSeg.text.split(/\s+/).length;
+    return (
+      (leftSeg.text.length >= 16 && rightSeg.text.length >= 16) ||
+      (leftWords >= 3 && rightWords >= 3)
+    );
+  });
+
+  const spanningLines = lines.filter((l) =>
+    l.segments.some((s) => s.x < midX - 18 && s.endX > midX + 18)
+  );
+
+  const staggeredColEvidence =
+    leftOnlyLines.length >= 3 && rightOnlyLines.length >= 3;
+  const alignedColEvidence =
+    twoColAlignedProseLines.length >= 3 && threePlusColLines.length === 0;
+
+  const isTwoColumnProse =
+    (staggeredColEvidence || alignedColEvidence) &&
+    threePlusColLines.length <= 1 &&
+    spanningLines.length <= Math.max(3, lines.length * 0.35);
+
+  if (isTwoColumnProse) {
+    const colLines = [
+      ...leftOnlyLines,
+      ...rightOnlyLines,
+      ...twoColAlignedProseLines,
+    ];
+    const columnYs = colLines.map((l) => l.y);
+    const colTopY = Math.min(...columnYs) - 3;
+    const colBottomY = Math.max(...columnYs) + 3;
+
+    // Estimate actual gutter midpoint from observed column boundaries
+    const leftEdges = [
+      ...leftOnlyLines.map((l) => l.segments[0].endX),
+      ...twoColAlignedProseLines.map((l) => l.segments[0].endX),
+    ];
+    const rightEdges = [
+      ...rightOnlyLines.map((l) => l.segments[0].x),
+      ...twoColAlignedProseLines.map((l) => l.segments[1].x),
+    ];
+    const maxLeftEnd = leftEdges.length > 0 ? Math.max(...leftEdges) : midX - 10;
+    const minRightStart = rightEdges.length > 0 ? Math.min(...rightEdges) : midX + 10;
+    const splitX =
+      minRightStart > maxLeftEnd ? (maxLeftEnd + minRightStart) / 2 : midX;
+
+    const topRuns = runs.filter((r) => r.y < colTopY);
+    const bottomRuns = runs.filter((r) => r.y > colBottomY);
+    const middleRuns = runs.filter((r) => r.y >= colTopY && r.y <= colBottomY);
+    const leftColRuns = middleRuns.filter((r) => r.x + r.width / 2 < splitX);
+    const rightColRuns = middleRuns.filter((r) => r.x + r.width / 2 >= splitX);
+
+    const chunks = [
+      renderSingleFlowLines(buildVisualLines(topRuns), avgFontSize, mode),
+      renderSingleFlowLines(buildVisualLines(leftColRuns), avgFontSize, mode),
+      renderSingleFlowLines(buildVisualLines(rightColRuns), avgFontSize, mode),
+      renderSingleFlowLines(buildVisualLines(bottomRuns), avgFontSize, mode),
+    ].filter(Boolean);
+
+    return chunks.join('\n');
+  }
+
+  return renderSingleFlowLines(lines, avgFontSize, mode);
+}
+
+function wrapInlineStyle(text: string, isBold: boolean, isItalic: boolean): string {
+  const escaped = escapeHtml(text);
+  if (isBold && isItalic) return `<strong><em>${escaped}</em></strong>`;
+  if (isBold) return `<strong>${escaped}</strong>`;
+  if (isItalic) return `<em>${escaped}</em>`;
+  return escaped;
+}
+
+function renderSingleFlowLines(
+  lines: VisualLine[],
+  avgFontSize: number,
+  mode: ConversionMode
+): string {
+  if (lines.length === 0) return '';
+
+  const minLeftMargin = Math.min(...lines.map((l) => l.segments[0].x));
+  const maxRightEdge = Math.max(
+    ...lines.map((l) => l.segments[l.segments.length - 1].endX)
+  );
+  const flowWidth = Math.max(120, maxRightEdge - minLeftMargin);
+
+  const blocks: string[] = [];
+  let currentParagraph = '';
+  let currentParaBold = false;
+  let currentParaItalic = false;
+  let lastLineY: number | null = null;
+  let lastLineEndX = 0;
+  let lastLineIndented = false;
+  let bulletItems: string[] = [];
+  let orderedItems: string[] = [];
+  let tableRows: LineSegment[][] = [];
+
+  const flushParagraph = () => {
+    if (currentParagraph.trim()) {
+      const content = wrapInlineStyle(
+        currentParagraph.trim(),
+        currentParaBold,
+        currentParaItalic
+      );
+      blocks.push(`<p>${content}</p>`);
+    }
+    currentParagraph = '';
+    currentParaBold = false;
+    currentParaItalic = false;
+  };
+
+  const flushBullets = () => {
+    if (bulletItems.length > 0) {
+      blocks.push(
+        `<ul>\n${bulletItems.map((item) => `  <li>${item}</li>`).join('\n')}\n</ul>`
+      );
+      bulletItems = [];
+    }
+  };
+
+  const flushOrdered = () => {
+    if (orderedItems.length > 0) {
+      blocks.push(
+        `<ol>\n${orderedItems.map((item) => `  <li>${item}</li>`).join('\n')}\n</ol>`
+      );
+      orderedItems = [];
+    }
+  };
+
+  const flushTable = () => {
+    if (tableRows.length > 0) {
+      // Cluster X-start anchors across all rows so cells with missing columns align accurately
+      const anchors: number[] = [];
+      const allSegsSorted = tableRows
+        .flat()
+        .slice()
+        .sort((a, b) => a.x - b.x);
+      for (const seg of allSegsSorted) {
+        const existingIdx = anchors.findIndex((ax) => Math.abs(ax - seg.x) <= 28);
+        if (existingIdx === -1) {
+          anchors.push(seg.x);
+        }
+      }
+      anchors.sort((a, b) => a - b);
+
+      const numCols = Math.max(anchors.length, ...tableRows.map((r) => r.length));
+      const trHtml = tableRows
+        .map((row, rowIdx) => {
+          const grid: Array<{ text: string; isBold: boolean }> = Array.from(
+            { length: numCols },
+            () => ({ text: '', isBold: false })
+          );
+
+          for (const seg of row) {
+            let bestCol = 0;
+            let bestDist = Infinity;
+            for (let c = 0; c < anchors.length; c++) {
+              const d = Math.abs(anchors[c] - seg.x);
+              if (d < bestDist) {
+                bestDist = d;
+                bestCol = c;
+              }
+            }
+            if (grid[bestCol].text) {
+              grid[bestCol].text += ' ' + seg.text;
+              grid[bestCol].isBold = grid[bestCol].isBold && seg.isBold;
+            } else {
+              grid[bestCol] = { text: seg.text, isBold: seg.isBold };
+            }
+          }
+
+          const cells = grid.map((cell) => {
+            const cellText = cell.text ? escapeHtml(cell.text) : '';
+            const tag = rowIdx === 0 && tableRows.length > 1 && cell.isBold ? 'th' : 'td';
+            return `<${tag} style="border:1px solid #cbd5e1;padding:6px 10px;">${cellText}</${tag}>`;
+          });
+          return `<tr>${cells.join('')}</tr>`;
+        })
+        .join('\n');
+      blocks.push(
+        `<table style="width:100%;border-collapse:collapse;margin:10px 0;">\n${trHtml}\n</table>`
+      );
+      tableRows = [];
+    }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const dy = lastLineY !== null ? line.y - lastLineY : 0;
+    lastLineY = line.y;
+
+    const lineStartX = line.segments[0].x;
+    const lineEndX = line.segments[line.segments.length - 1].endX;
+    const lineIsIndented = lineStartX > minLeftMargin + 16;
+
+    const nextLine = i + 1 < lines.length ? lines[i + 1] : null;
+    const isConnectedPrev = tableRows.length > 0 && dy <= avgFontSize * 3.2;
+    const isConnectedNext =
+      nextLine !== null &&
+      nextLine.segments.length >= 3 &&
+      nextLine.y - line.y <= avgFontSize * 3.2;
+
+    // Detect table rows:
+    // - >= 3 aligned column segments on any mode
+    // - Mode 2 ('layout'): >= 2 segments separated by real column gap
+    // - Adjacent/continuation row with >= 2 segments inside a 3+ col table (e.g. row with one blank cell)
+    const isTableCandidate =
+      line.segments.length >= 3 ||
+      (mode === 'layout' && line.segments.length >= 2) ||
+      (line.segments.length >= 2 && (isConnectedPrev || isConnectedNext));
+
+    if (isTableCandidate) {
+      flushParagraph();
+      flushBullets();
+      flushOrdered();
+      tableRows.push(line.segments);
+      lastLineEndX = lineEndX;
+      lastLineIndented = lineIsIndented;
+      continue;
+    }
+
+    flushTable();
+
+    // Merge line segments with space
+    const lineText = line.segments.map((s) => s.text).join(' ').trim();
+    if (!lineText) continue;
+
+    const maxFont = Math.max(...line.segments.map((s) => s.fontSize));
+    const lineIsBold = line.segments.every((s) => s.isBold);
+    const lineIsItalic = line.segments.every((s) => s.isItalic);
+
+    const isBullet = /^[•▪◦‣–-]\s+|^\*\s+/.test(lineText);
+    const orderedMatch = lineText.match(/^(\d+[.)]|[a-zA-Z][.)])\s+(.+)$/);
+
+    const isHeading =
+      !isBullet &&
+      !orderedMatch &&
+      (maxFont > avgFontSize * 1.25 ||
+        (lineText.length < 75 &&
+          !lineText.endsWith('.') &&
+          !lineText.endsWith(',') &&
+          (maxFont >= avgFontSize * 1.12 ||
+            (lineIsBold && lineText.length < 60 && dy > avgFontSize * 1.25))));
+
+    if (isHeading) {
+      flushParagraph();
+      flushBullets();
+      flushOrdered();
+      const level = maxFont > avgFontSize * 1.55 ? 1 : 2;
+      blocks.push(`<h${level}>${escapeHtml(lineText)}</h${level}>`);
+    } else if (isBullet) {
+      flushParagraph();
+      flushOrdered();
+      const cleaned = lineText.replace(/^[•▪◦‣–\-*]\s+/, '').trim();
+      bulletItems.push(wrapInlineStyle(cleaned, lineIsBold, lineIsItalic));
+    } else if (orderedMatch) {
+      flushParagraph();
+      flushBullets();
+      orderedItems.push(wrapInlineStyle(orderedMatch[2].trim(), lineIsBold, lineIsItalic));
+    } else {
+      flushBullets();
+      flushOrdered();
+
+      const largeVerticalGap = dy > Math.max(avgFontSize * 1.65, line.fontSize * 1.55);
+      const prevEndsSentence = /[.!?:…]$/.test(currentParagraph) && currentParagraph.length > 40;
+      const prevWasShortIndentedLine =
+        lastLineIndented &&
+        lineIsIndented &&
+        maxRightEdge - lastLineEndX > flowWidth * 0.28 &&
+        !/[,;-]$/.test(currentParagraph);
+
+      if (currentParagraph && (largeVerticalGap || prevEndsSentence || prevWasShortIndentedLine)) {
+        flushParagraph();
+      }
+
+      if (!currentParagraph) {
+        currentParagraph = lineText;
+        currentParaBold = lineIsBold;
+        currentParaItalic = lineIsItalic;
+      } else {
+        // Handle hyphenated word breaks at line end cleanly
+        if (currentParagraph.endsWith('-') && !currentParagraph.endsWith(' -')) {
+          currentParagraph = currentParagraph.slice(0, -1) + lineText;
+        } else {
+          currentParagraph += ' ' + lineText;
+        }
+        currentParaBold = currentParaBold && lineIsBold;
+        currentParaItalic = currentParaItalic && lineIsItalic;
+      }
+    }
+    lastLineEndX = lineEndX;
+    lastLineIndented = lineIsIndented;
+  }
+
+  flushParagraph();
+  flushBullets();
+  flushOrdered();
+  flushTable();
+
+  return blocks.join('\n');
 }
 
 /**
  * Extracts and converts PDF pages into editable HTML for the Word editor.
- * Highly optimized performance:
- * - Prioritizes native vector text extraction (< 15ms/page).
- * - Only spins up OCR for purely scanned/image pages.
- * - Reuses a single Tesseract WebAssembly worker across all scan pages.
- * - Uses optimal 1.3x canvas scale and releases memory immediately.
- * - Supports instant cancellation via AbortSignal.
- * - Records latency timing for each phase.
+ * - Validates PDF header immediately.
+ * - Cleans up PDF.js page/document/canvas memory per page.
+ * - Classifies native text vs scanned vs blank pages accurately.
+ * - Supports rotated/landscape pages, multi-column layouts, lists, and tables.
+ * - Reuses one local Tesseract OCR WebAssembly worker with live progress & abort.
  */
 export async function convertPdfToEditableHtml(
   file: File,
@@ -192,14 +862,13 @@ export async function convertPdfToEditableHtml(
   let ocrMs = 0;
   let buildDocMs = 0;
 
-  // Step 1: Read and load PDF document into memory
   const tLoadStart = performance.now();
   options.onProgress?.({
     currentPage: 0,
     totalPages: 0,
     mode: 'reading',
     stage: 'loading',
-    message: 'Đang tải và nạp tài liệu PDF vào bộ nhớ...',
+    message: 'Đang kiểm tra và nạp tài liệu PDF vào bộ nhớ...',
     percent: 5,
   });
 
@@ -208,23 +877,29 @@ export async function convertPdfToEditableHtml(
     throw new Error('Tác vụ chuyển đổi đã được hủy.');
   }
 
-  const loadingTask = pdfjsLib.getDocument({
-    data: new Uint8Array(arrayBuffer),
-    cMapUrl: getAssetUrl('cmaps/'),
-    cMapPacked: true,
-    standardFontDataUrl: getAssetUrl('standard_fonts/'),
-  });
+  let opened: OpenedPdf;
+  try {
+    opened = await openPdfDocument(new Uint8Array(arrayBuffer), options.signal, 60000);
+  } catch (err: unknown) {
+    const errObj = err as { name?: string; message?: string };
+    const name = errObj?.name || '';
+    const msg = errObj?.message || String(err);
 
-  const loadTimeoutPromise = new Promise<never>((_, reject) =>
-    setTimeout(() => reject(new Error('Hết thời gian nạp PDF (Timeout sau 25s): Tệp PDF có thể bị lỗi định dạng.')), 25000)
-  );
+    if (name === 'PasswordException' || msg.toLowerCase().includes('password')) {
+      throw new Error(
+        'Tệp PDF này đã được khóa bằng mật khẩu. Vui lòng mở khóa mật khẩu trước khi chuyển sang Word.'
+      );
+    }
+    throw err;
+  }
 
-  const pdfDoc = await Promise.race([loadingTask.promise, loadTimeoutPromise]);
+  const { pdfDoc } = opened;
   const totalPages = pdfDoc.numPages;
   loadPdfMs = Math.round(performance.now() - tLoadStart);
 
   let ocrPagesCount = 0;
   let nativePagesCount = 0;
+  let blankPagesCount = 0;
   let ocrSession: OcrSession | null = null;
   const pageHtmlChunks: string[] = [];
   const mode = options.mode || 'fast';
@@ -236,211 +911,235 @@ export async function convertPdfToEditableHtml(
       }
 
       const page = await pdfDoc.getPage(pageNum);
-      const textContent = await page.getTextContent();
-      const items = textContent.items as Array<{
-        str: string;
-        transform: number[];
-        width: number;
-        height: number;
-        fontName: string;
-      }>;
-
-      const rawText = items.map((it) => it.str).join(' ').trim();
-      
-      // Smart detection: A page has native text if it has real items and non-trivial content
-      const hasNativeText =
-        !options.forceOcr &&
-        items.length > 0 &&
-        (rawText.length >= 6 || items.some((it) => it.str.trim().length >= 2));
-
       let pageHtml = '';
 
-      if (hasNativeText) {
-        // --- FAST PATH: Native Text Extraction ---
-        nativePagesCount++;
-        const tExtractStart = performance.now();
+      try {
+        const viewport = page.getViewport({ scale: 1 });
+        const textContent = await page.getTextContent();
+        const rawItems = textContent.items as Array<{
+          str?: string;
+          transform?: number[];
+          width?: number;
+          height?: number;
+          fontName?: string;
+        }>;
+        const styles = (textContent as unknown as {
+          styles?: Record<string, { fontFamily?: string }>;
+        }).styles || {};
 
-        options.onProgress?.({
-          currentPage: pageNum,
-          totalPages,
-          mode: 'reading',
-          stage: 'extracting',
-          message: `Đang trích xuất văn bản số trang ${pageNum}/${totalPages}...`,
-          percent: Math.round(((pageNum - 0.3) / totalPages) * 90),
-          hasOcrPages: ocrPagesCount > 0,
-        });
+        const rawText = rawItems.map((it) => it.str || '').join(' ').trim();
+        const meaningfulChars = countMeaningfulChars(rawText);
+        const hasImages = options.forceOcr ? true : await pageHasPaintedImages(page);
 
-        // Group text items into lines by Y position
-        const lines: Array<{
-          y: number;
-          fontSize: number;
-          items: Array<{ str: string; x: number; fontSize: number }>;
-        }> = [];
+        const isBlank = !options.forceOcr && meaningfulChars === 0 && !hasImages;
+        const hasNativeText =
+          !options.forceOcr &&
+          (meaningfulChars >= 25 || (meaningfulChars >= 8 && !hasImages));
 
-        const sortedItems = [...items].filter((i) => i.str.trim().length > 0);
-        sortedItems.sort((a, b) => b.transform[5] - a.transform[5]);
+        if (isBlank) {
+          blankPagesCount++;
+          options.onProgress?.({
+            currentPage: pageNum,
+            totalPages,
+            mode: 'reading',
+            stage: 'extracting',
+            message: `Trang ${pageNum}/${totalPages} trống — bỏ qua...`,
+            percent: Math.round((pageNum / totalPages) * 90),
+            hasOcrPages: ocrPagesCount > 0,
+          });
+          pageHtml = '<p><em>(Trang trống)</em></p>';
+        } else if (hasNativeText) {
+          // --- FAST PATH: Native Text Extraction with Coordinate Transform ---
+          nativePagesCount++;
+          const tExtractStart = performance.now();
 
-        for (const item of sortedItems) {
-          const y = Math.round(item.transform[5] / 4) * 4;
-          const x = item.transform[4];
-          const fontSize = Math.abs(Math.round(item.transform[0] || item.transform[3] || 12));
+          options.onProgress?.({
+            currentPage: pageNum,
+            totalPages,
+            mode: 'reading',
+            stage: 'extracting',
+            message: `Đang trích xuất văn bản số trang ${pageNum}/${totalPages}...`,
+            percent: Math.round(((pageNum - 0.3) / totalPages) * 90),
+            hasOcrPages: ocrPagesCount > 0,
+          });
 
-          let line = lines.find((l) => Math.abs(l.y - y) <= 4);
-          if (!line) {
-            line = { y, fontSize, items: [] };
-            lines.push(line);
-          }
-          line.items.push({ str: item.str, x, fontSize });
-        }
-
-        // Sort lines top-to-bottom
-        lines.sort((a, b) => b.y - a.y);
-
-        const allFontSizes = lines.map((l) => l.fontSize).filter((s) => s > 0);
-        const avgFontSize =
-          allFontSizes.length > 0
-            ? allFontSizes.reduce((a, b) => a + b, 0) / allFontSizes.length
-            : 12;
-
-        const paragraphs: string[] = [];
-        let currentParagraphText = '';
-
-        for (const line of lines) {
-          line.items.sort((a, b) => a.x - b.x);
-          const lineText = line.items.map((it) => it.str).join(' ').trim();
-          if (!lineText) continue;
-
-          const maxLineFontSize = Math.max(...line.items.map((it) => it.fontSize));
-          const isHeading =
-            maxLineFontSize > avgFontSize * 1.25 ||
-            (lineText.length < 70 && maxLineFontSize >= avgFontSize * 1.15 && !lineText.endsWith('.'));
-
-          if (isHeading) {
-            if (currentParagraphText) {
-              paragraphs.push(`<p>${escapeHtml(currentParagraphText)}</p>`);
-              currentParagraphText = '';
-            }
-            const level = maxLineFontSize > avgFontSize * 1.6 ? 1 : 2;
-            paragraphs.push(`<h${level}>${escapeHtml(lineText)}</h${level}>`);
-          } else if (lineText.startsWith('•') || lineText.startsWith('- ') || lineText.startsWith('* ')) {
-            if (currentParagraphText) {
-              paragraphs.push(`<p>${escapeHtml(currentParagraphText)}</p>`);
-              currentParagraphText = '';
-            }
-            paragraphs.push(`<ul><li>${escapeHtml(lineText.replace(/^[•\-\*]\s*/, ''))}</li></ul>`);
-          } else {
-            // Check for simple table columns in layout mode
-            if (mode === 'layout' && line.items.length >= 3) {
-              const gapX = line.items[1].x - (line.items[0].x + 40);
-              if (gapX > 50) {
-                if (currentParagraphText) {
-                  paragraphs.push(`<p>${escapeHtml(currentParagraphText)}</p>`);
-                  currentParagraphText = '';
-                }
-                const cells = line.items.map((it) => `<td style="border:1px solid #cbd5e1;padding:6px 10px;">${escapeHtml(it.str)}</td>`).join('');
-                paragraphs.push(`<table style="width:100%;border-collapse:collapse;margin:8px 0;"><tr>${cells}</tr></table>`);
-                continue;
+          // Measure whether rotated page text runs upright or sideways in the rotated viewport
+          let effectiveViewport = viewport;
+          if (page.rotate % 360 !== 0) {
+            let uprightCount = 0;
+            let sidewaysCount = 0;
+            for (const item of rawItems) {
+              if (!item.str || !item.str.trim() || !item.transform || item.transform.length < 6) continue;
+              const testTx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+              if (Math.abs(testTx[1]) > Math.abs(testTx[0]) * 1.2) {
+                sidewaysCount++;
+              } else {
+                uprightCount++;
               }
             }
-
-            if (currentParagraphText) {
-              currentParagraphText += ' ' + lineText;
-            } else {
-              currentParagraphText = lineText;
+            if (sidewaysCount > uprightCount) {
+              effectiveViewport = page.getViewport({ scale: 1, rotation: 0 });
             }
           }
-        }
 
-        if (currentParagraphText) {
-          paragraphs.push(`<p>${escapeHtml(currentParagraphText)}</p>`);
-        }
+          const runs: PositionedTextRun[] = [];
+          for (const item of rawItems) {
+            if (!item.str || !item.transform || item.transform.length < 6) continue;
+            // Skip PDF.js synthetic whitespace runs (e.g. " " with huge width spanning table columns)
+            if (item.str.trim().length === 0) continue;
 
-        pageHtml = paragraphs.join('\n');
-        extractTextMs += Math.round(performance.now() - tExtractStart);
-      } else {
-        // --- SCANNED PAGE PATH: OCR with Reused Worker Session ---
-        ocrPagesCount++;
-        const tOcrStart = performance.now();
+            const tx = pdfjsLib.Util.transform(effectiveViewport.transform, item.transform);
+            const fontSize = Math.max(
+              4,
+              Math.hypot(tx[0], tx[1]) || Math.hypot(tx[2], tx[3]) || 12
+            );
+            const fontName = item.fontName || '';
+            const fontFamily = styles[fontName]?.fontFamily || '';
+            const fontMeta = `${fontName} ${fontFamily}`.toLowerCase();
 
-        options.onProgress?.({
-          currentPage: pageNum,
-          totalPages,
-          mode: 'ocr',
-          stage: 'ocr',
-          message: `Trang ${pageNum}/${totalPages} là ảnh quét - Đang chạy nhận dạng OCR...`,
-          percent: Math.round(((pageNum - 0.5) / totalPages) * 90),
-          hasOcrPages: true,
-        });
-
-        // Initialize OCR session ONCE if not already started
-        if (!ocrSession) {
-          ocrSession = await createOcrSession(options.ocrLanguage || 'vie+eng', (status) => {
-            options.onProgress?.({
-              currentPage: pageNum,
-              totalPages,
-              mode: 'ocr',
-              stage: 'ocr',
-              message: `Khởi tạo OCR: ${status}`,
-              percent: Math.round(((pageNum - 0.8) / totalPages) * 90),
-              hasOcrPages: true,
+            runs.push({
+              str: item.str,
+              x: tx[4],
+              y: tx[5],
+              width: Math.max(0, item.width || 0),
+              fontSize,
+              isBold: /bold|black|heavy|semibold|demi|700|800|900/.test(fontMeta),
+              isItalic: /italic|oblique|slant/.test(fontMeta),
             });
-          });
-        }
+          }
 
-        if (options.signal?.aborted) {
-          throw new Error('Tác vụ chuyển đổi đã được hủy.');
-        }
+          pageHtml =
+            formatRunsToHtmlBlocks(runs, effectiveViewport.width, mode) ||
+            '<p><em>(Không tìm thấy nội dung chữ trên trang này)</em></p>';
+          extractTextMs += Math.round(performance.now() - tExtractStart);
+        } else {
+          // --- SCANNED PAGE PATH: Local OCR with Reused Worker Session ---
+          ocrPagesCount++;
+          const tOcrStart = performance.now();
 
-        // Render at optimal 1.3x scale for fast OCR without excessive memory usage
-        const canvas = await renderPageToCanvas(pdfDoc, pageNum, 1.3);
-
-        const ocrText = await ocrSession.recognize(canvas, (p) => {
           options.onProgress?.({
             currentPage: pageNum,
             totalPages,
             mode: 'ocr',
             stage: 'ocr',
-            message: `Trang ${pageNum}/${totalPages} (OCR): ${p.status}`,
-            percent: Math.round(((pageNum - 1 + p.progress) / totalPages) * 90),
+            message: `Trang ${pageNum}/${totalPages} là ảnh quét — Đang chuẩn bị OCR...`,
+            percent: Math.round(((pageNum - 0.7) / totalPages) * 90),
             hasOcrPages: true,
           });
-        });
 
-        // Free canvas buffer immediately
-        canvas.width = 0;
-        canvas.height = 0;
-
-        // Break OCR text into paragraphs
-        const ocrLines = ocrText.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
-        const ocrParagraphs = ocrLines.map((line) => {
-          if (line.length < 50 && (line.toUpperCase() === line || line.endsWith(':'))) {
-            return `<h2>${escapeHtml(line)}</h2>`;
+          if (!ocrSession) {
+            ocrSession = await createOcrSession(
+              options.ocrLanguage || 'vie+eng',
+              (status) => {
+                options.onProgress?.({
+                  currentPage: pageNum,
+                  totalPages,
+                  mode: 'ocr',
+                  stage: 'ocr',
+                  message: `Trang ${pageNum}/${totalPages}: ${status}`,
+                  percent: Math.round(((pageNum - 0.8) / totalPages) * 90),
+                  hasOcrPages: true,
+                });
+              },
+              options.signal
+            );
           }
-          return `<p>${escapeHtml(line)}</p>`;
-        });
 
-        pageHtml = ocrParagraphs.join('\n') || '<p><em>(Trang quét không có nội dung chữ rõ ràng)</em></p>';
-        ocrMs += Math.round(performance.now() - tOcrStart);
+          if (options.signal?.aborted) {
+            throw new Error('Tác vụ chuyển đổi đã được hủy.');
+          }
+
+          // Adaptive OCR scale: targets ~2100px crisp text while capping memory at 2600px
+          const maxDim = Math.max(viewport.width, viewport.height, 1);
+          const adaptiveScale = Math.min(2.6, Math.max(1.5, 2100 / maxDim));
+          const cappedScale = Math.min(adaptiveScale, 2600 / maxDim);
+
+          const ocrViewport = page.getViewport({ scale: cappedScale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.floor(ocrViewport.width));
+          canvas.height = Math.max(1, Math.floor(ocrViewport.height));
+          const ctx = canvas.getContext('2d', { alpha: false });
+
+          if (!ctx) {
+            throw new Error('Trình duyệt không đủ bộ nhớ để tạo Canvas nhận dạng OCR.');
+          }
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          try {
+            await page.render({
+              canvasContext: ctx,
+              viewport: ocrViewport,
+            }).promise;
+
+            const ocrText = await ocrSession.recognize(
+              canvas,
+              (p) => {
+                options.onProgress?.({
+                  currentPage: pageNum,
+                  totalPages,
+                  mode: 'ocr',
+                  stage: 'ocr',
+                  message: `Trang ${pageNum}/${totalPages} (OCR): ${p.status}`,
+                  percent: Math.round(((pageNum - 1 + p.progress) / totalPages) * 90),
+                  hasOcrPages: true,
+                });
+              },
+              options.signal
+            );
+
+            const ocrLines = ocrText
+              .split('\n')
+              .map((l) => sanitizeText(l).trim())
+              .filter((l) => l.length > 0);
+
+            const ocrParagraphs = ocrLines.map((line) => {
+              if (
+                line.length < 55 &&
+                (line.toUpperCase() === line || line.endsWith(':'))
+              ) {
+                return `<h2>${escapeHtml(line)}</h2>`;
+              }
+              return `<p>${escapeHtml(line)}</p>`;
+            });
+
+            pageHtml =
+              ocrParagraphs.join('\n') ||
+              '<p><em>(Trang quét không có nội dung chữ rõ ràng)</em></p>';
+          } finally {
+            // Release canvas RAM immediately after OCR finishes or fails
+            canvas.width = 0;
+            canvas.height = 0;
+          }
+
+          ocrMs += Math.round(performance.now() - tOcrStart);
+        }
+      } finally {
+        page.cleanup();
       }
 
       pageHtmlChunks.push(pageHtml);
 
-      // Add page break separator if not last page
       if (pageNum < totalPages) {
         pageHtmlChunks.push(
           `<div class="page-break" style="margin: 24px 0; border-top: 2px dashed #94a3b8; text-align: center; color: #64748b; font-size: 12px; padding-top: 4px; user-select: none;">— Ngắt trang ${pageNum + 1} —</div>`
         );
       }
+
+      // Yield briefly to UI thread on large multi-page PDFs
+      if (pageNum % 5 === 0) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
     }
   } finally {
-    // Terminate OCR worker session and release memory
     if (ocrSession) {
       await ocrSession.terminate();
       ocrSession = null;
     }
+    await opened.cleanup();
   }
 
-  // Step 3: Build document structure
   const tBuildStart = performance.now();
   options.onProgress?.({
     currentPage: totalPages,
@@ -448,11 +1147,14 @@ export async function convertPdfToEditableHtml(
     mode: 'formatting',
     stage: 'building',
     message: 'Đang hoàn tất cấu trúc văn bản Word...',
-    percent: 98,
+    percent: 96,
     hasOcrPages: ocrPagesCount > 0,
   });
 
-  const fullHtml = pageHtmlChunks.join('\n');
+  const fullHtml =
+    pageHtmlChunks.join('\n').trim() ||
+    '<p><em>(Tài liệu không chứa nội dung văn bản)</em></p>';
+
   buildDocMs = Math.round(performance.now() - tBuildStart);
   const totalMs = Math.round(performance.now() - tStart);
 
@@ -461,7 +1163,7 @@ export async function convertPdfToEditableHtml(
     totalPages,
     mode: 'formatting',
     stage: 'building',
-    message: `Hoàn tất chuyển đổi trong ${(totalMs / 1000).toFixed(1)}s!`,
+    message: `Hoàn tất chuyển đổi trong ${(totalMs / 1000).toFixed(2)}s!`,
     percent: 100,
     hasOcrPages: ocrPagesCount > 0,
   });
@@ -471,6 +1173,7 @@ export async function convertPdfToEditableHtml(
     totalPages,
     ocrPagesCount,
     nativePagesCount,
+    blankPagesCount,
     timing: {
       loadPdfMs,
       extractTextMs,
@@ -479,6 +1182,7 @@ export async function convertPdfToEditableHtml(
       totalMs,
       ocrPagesRun: ocrPagesCount,
       nativePagesRun: nativePagesCount,
+      blankPagesSkipped: blankPagesCount,
     },
   };
 }
@@ -581,7 +1285,6 @@ export async function organizePdfPages(
   const sourcePdf = await PDFDocument.load(arrayBuffer);
   const newPdf = await PDFDocument.create();
 
-  // Filter out deleted
   const activePages = pagesConfig.filter((p) => !p.isDeleted);
   if (activePages.length === 0) {
     throw new Error('Bạn không thể xóa toàn bộ các trang.');
@@ -603,19 +1306,14 @@ export async function organizePdfPages(
 
 export interface WatermarkOptions {
   text: string;
-  opacity: number; // 0.05 to 1.0
+  opacity: number;
   fontSize: number;
   colorHex: string;
-  angle: number; // e.g. 45 or 0
+  angle: number;
   allPages: boolean;
   selectedPages?: number[];
 }
 
-/**
- * Renders a high-resolution PNG of watermark text in the browser.
- * 100% synchronous via canvas.toDataURL and base64 decode,
- * completely supporting full Vietnamese Unicode (with all accents/diacritics) without WinAnsi errors or promise hangs.
- */
 export function renderWatermarkCanvasToPng(
   text: string,
   fontSize: number,
@@ -624,9 +1322,9 @@ export function renderWatermarkCanvasToPng(
   if (typeof document === 'undefined') return new Uint8Array();
 
   const canvas = document.createElement('canvas');
-  const scale = 2; // 2x for retina quality in PDF
+  const scale = 2;
   const pxSize = Math.max(16, fontSize * scale);
-  const fontStr = `bold ${pxSize}px "Plus Jakarta Sans", "Roboto", "Segoe UI", -apple-system, sans-serif`;
+  const fontStr = `bold ${pxSize}px "Inter", "Be Vietnam Pro", "Segoe UI", -apple-system, sans-serif`;
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return new Uint8Array();
@@ -661,15 +1359,11 @@ export function renderWatermarkCanvasToPng(
   return bytes;
 }
 
-/**
- * Add a clean text watermark to PDF pages with 100% Vietnamese Unicode support.
- */
 export async function addWatermarkToPdf(
   file: File,
   options: WatermarkOptions
 ): Promise<Uint8Array> {
   const arrayBuffer = await file.arrayBuffer();
-  // ignoreEncryption handles PDFs with standard metadata security
   const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
   const pages = pdfDoc.getPages();
 
@@ -677,7 +1371,6 @@ export async function addWatermarkToPdf(
     throw new Error('Tài liệu PDF không có trang nào để đóng dấu.');
   }
 
-  // Render high-res PNG of watermark (guarantees perfect Vietnamese Unicode support)
   const watermarkPngBytes = renderWatermarkCanvasToPng(
     options.text.trim() || 'WATERMARK',
     options.fontSize || 36,
@@ -689,8 +1382,6 @@ export async function addWatermarkToPdf(
   }
 
   const watermarkImg = await pdfDoc.embedPng(watermarkPngBytes);
-
-  // Scaled dimensions on PDF (scaled down by 2 because canvas was 2x retina)
   const drawWidth = watermarkImg.width / 2;
   const drawHeight = watermarkImg.height / 2;
 
@@ -703,13 +1394,11 @@ export async function addWatermarkToPdf(
     const { width, height } = page.getSize();
     const pageRot = (page.getRotation().angle || 0) % 360;
 
-    // Compensate for page orientation so watermark is oriented consistently
     const effectiveAngle = (options.angle + pageRot) % 360;
     const rad = (effectiveAngle * Math.PI) / 180;
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
 
-    // Center offset calculations so center of rotated image aligns with page center
     const offsetX = (drawWidth / 2) * cos - (drawHeight / 2) * sin;
     const offsetY = (drawWidth / 2) * sin + (drawHeight / 2) * cos;
 
@@ -737,9 +1426,6 @@ export interface PageNumberOptions {
   margin: number;
 }
 
-/**
- * Add page numbers to a PDF file.
- */
 export async function addPageNumbersToPdf(
   file: File,
   options: PageNumberOptions
@@ -807,23 +1493,19 @@ export interface ImageToPdfOptions {
   margin: number;
 }
 
-/**
- * Converts multiple image files (JPG, PNG) into a single PDF document.
- */
 export async function imagesToPdf(
   imageFiles: File[],
   options: ImageToPdfOptions
 ): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();
 
-  // A4 dimensions in points (72 points = 1 inch)
   const A4_PORTRAIT: [number, number] = [595.28, 841.89];
   const A4_LANDSCAPE: [number, number] = [841.89, 595.28];
 
   for (const imgFile of imageFiles) {
     const arrayBuffer = await imgFile.arrayBuffer();
     const isPng = imgFile.type === 'image/png' || imgFile.name.toLowerCase().endsWith('.png');
-    
+
     let embeddedImg;
     if (isPng) {
       embeddedImg = await pdfDoc.embedPng(arrayBuffer);
@@ -853,7 +1535,6 @@ export async function imagesToPdf(
 
     const page = pdfDoc.addPage([pageWidth, pageHeight]);
 
-    // Calculate scaling to fit within page bounds minus margin
     const availableWidth = pageWidth - options.margin * 2;
     const availableHeight = pageHeight - options.margin * 2;
     const scale = Math.min(availableWidth / imgWidth, availableHeight / imgHeight);
@@ -876,33 +1557,41 @@ export async function imagesToPdf(
 }
 
 /**
- * Extract raw text from a PDF file.
+ * Extract raw text from a PDF file with full resource cleanup.
  */
 export async function extractRawTextFromPdf(
   file: File,
   onProgress?: (progress: number) => void
 ): Promise<string> {
   const arrayBuffer = await file.arrayBuffer();
-  const pdfDoc = await pdfjsLib.getDocument({
-    data: new Uint8Array(arrayBuffer),
-    cMapUrl: getAssetUrl('cmaps/'),
-    cMapPacked: true,
-    standardFontDataUrl: getAssetUrl('standard_fonts/'),
-  }).promise;
-  const numPages = pdfDoc.numPages;
-  const textChunks: string[] = [];
+  const opened = await openPdfDocument(new Uint8Array(arrayBuffer), undefined, 45000);
 
-  for (let i = 1; i <= numPages; i++) {
-    const page = await pdfDoc.getPage(i);
-    const content = await page.getTextContent();
-    const pageText = content.items
-      .map((it: unknown) => (it as { str?: string }).str || '')
-      .join(' ')
-      .trim();
+  try {
+    const { pdfDoc } = opened;
+    const numPages = pdfDoc.numPages;
+    const textChunks: string[] = [];
 
-    textChunks.push(`--- Trang ${i} ---\n${pageText}\n`);
-    onProgress?.(Math.round((i / numPages) * 100));
+    for (let i = 1; i <= numPages; i++) {
+      const page = await pdfDoc.getPage(i);
+      try {
+        const content = await page.getTextContent();
+        const pageText = sanitizeText(
+          content.items
+            .map((it: unknown) => (it as { str?: string }).str || '')
+            .join(' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+        );
+
+        textChunks.push(`--- Trang ${i} ---\n${pageText}\n`);
+        onProgress?.(Math.round((i / numPages) * 100));
+      } finally {
+        page.cleanup();
+      }
+    }
+
+    return textChunks.join('\n');
+  } finally {
+    await opened.cleanup();
   }
-
-  return textChunks.join('\n');
 }

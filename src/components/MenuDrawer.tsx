@@ -22,12 +22,12 @@ import {
   filterTools,
 } from '../data/tools';
 import { ToolIcon } from './ToolIcon';
+import { AppLink } from '../routes/RouterContext';
 
 interface MenuDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   currentTool: ToolId;
-  onSelectTool: (id: ToolId) => void;
   onOpenGuide: () => void;
   onOpenTerms: () => void;
   onOpenDonate: () => void;
@@ -39,7 +39,6 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
   isOpen,
   onClose,
   currentTool,
-  onSelectTool,
   onOpenGuide,
   onOpenTerms,
   onOpenDonate,
@@ -55,7 +54,6 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
     office: true,
   });
 
-  // Automatically ensure active tool's group is expanded and reset search when closed
   useEffect(() => {
     if (!isOpen) {
       setDrawerQuery('');
@@ -70,7 +68,6 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
     }
   }, [isOpen, currentTool]);
 
-  // Close on Escape key and lock background body scroll while open
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -148,7 +145,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Smart Document Tools • Đầy đủ tính năng
+                  Smart Document Tools • Đầy đủ trang chức năng
                 </p>
               </div>
             </div>
@@ -189,11 +186,11 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-          {/* Home Navigation Item */}
+          {/* Home Link */}
           {!isSearching && (
-            <button
-              type="button"
-              onClick={() => onSelectTool('home')}
+            <AppLink
+              to="home"
+              onNavigate={onClose}
               className={`w-full flex items-center justify-between p-3 rounded-xl border transition text-left cursor-pointer ${
                 currentTool === 'home'
                   ? 'bg-blue-50/90 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800'
@@ -219,10 +216,10 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-            </button>
+            </AppLink>
           )}
 
-          {/* Accordion Tool Categories */}
+          {/* Accordion Tool Categories with real AppLink URLs */}
           <div className="space-y-2.5 pt-1">
             {TOOL_CATEGORIES.map((category) => {
               const items = matchingTools.filter((t) => t.category === category.id);
@@ -235,7 +232,6 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                   key={category.id}
                   className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 overflow-hidden"
                 >
-                  {/* Accordion Header */}
                   <button
                     type="button"
                     onClick={() => toggleGroup(category.id)}
@@ -257,7 +253,6 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                     />
                   </button>
 
-                  {/* Smooth Accordion Body */}
                   <div
                     className={`grid transition-[grid-template-rows] duration-200 ease-out ${
                       isExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
@@ -268,10 +263,10 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                         {items.map((item) => {
                           const isActive = currentTool === item.id;
                           return (
-                            <button
+                            <AppLink
                               key={item.id}
-                              type="button"
-                              onClick={() => onSelectTool(item.id)}
+                              to={item.id}
+                              onNavigate={onClose}
                               className={`w-full group flex items-center gap-3 p-2.5 rounded-xl transition text-left cursor-pointer ${
                                 isActive
                                   ? 'bg-blue-50/90 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80'
@@ -311,7 +306,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                               ) : (
                                 <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all shrink-0" />
                               )}
-                            </button>
+                            </AppLink>
                           );
                         })}
                       </div>

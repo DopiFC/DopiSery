@@ -3,10 +3,10 @@ import { ShieldCheck, Sun, Moon, Menu, X } from 'lucide-react';
 import { ToolId } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { TOTAL_TOOLS_COUNT } from '../data/tools';
+import { AppLink } from '../routes/RouterContext';
 
 interface HeaderProps {
   currentTool: ToolId;
-  onSelectTool: (id: ToolId) => void;
   onOpenPrivacy: () => void;
   isMenuOpen: boolean;
   onToggleMenu: () => void;
@@ -15,7 +15,6 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  onSelectTool,
   onOpenPrivacy,
   isMenuOpen,
   onToggleMenu,
@@ -27,17 +26,16 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-2.5 min-[380px]:px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-1.5 min-[380px]:gap-2 h-16">
           {/* Left: Brand Logo, Name & Tagline */}
-          <button
-            type="button"
-            onClick={() => onSelectTool('home')}
+          <AppLink
+            to="home"
             className="flex items-center text-left rounded-xl py-1 hover:opacity-90 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 shrink-0"
             title="Về trang chủ DopiSery"
           >
             <BrandLogo size="md" showSubtitle={true} />
-          </button>
+          </AppLink>
 
-          {/* Right: Security Status Pill, Circular Light/Dark Toggle, Pill Hamburger Menu Button */}
-          <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Right: Security Status Pill, Circular Light/Dark Toggle, Pill Hamburger Menu Button at far right edge */}
+          <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5 shrink-0 ml-auto">
             {/* Security Status Label */}
             <button
               type="button"

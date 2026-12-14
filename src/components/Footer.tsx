@@ -1,14 +1,9 @@
 import React from 'react';
-import {
-  Heart,
-  Mail,
-  BookOpen,
-} from 'lucide-react';
-import { ToolId } from '../types';
+import { Heart, Mail, BookOpen } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { AppLink } from '../routes/RouterContext';
 
 interface FooterProps {
-  onSelectTool: (id: ToolId) => void;
   onOpenPrivacy: () => void;
   onOpenGuide: () => void;
   onOpenTerms: () => void;
@@ -17,7 +12,6 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({
-  onSelectTool,
   onOpenPrivacy,
   onOpenGuide,
   onOpenTerms,
@@ -30,13 +24,12 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="flex flex-col lg:flex-row items-center justify-between gap-5">
           {/* Left: Brand Logo & Tagline */}
           <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-left">
-            <button
-              type="button"
-              onClick={() => onSelectTool('home')}
+            <AppLink
+              to="home"
               className="text-left cursor-pointer hover:opacity-90 transition shrink-0"
             >
               <BrandLogo size="sm" showSubtitle={false} />
-            </button>
+            </AppLink>
             <span className="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
             <p className="text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-300">
               Đồng hành cùng bạn trong công việc và học tập.
@@ -77,7 +70,7 @@ export const Footer: React.FC<FooterProps> = ({
             </span>
           </nav>
 
-          {/* Right: Circular Utility Action Buttons matching reference UI */}
+          {/* Right: Circular Utility Action Buttons */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"

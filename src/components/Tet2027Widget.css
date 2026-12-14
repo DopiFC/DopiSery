@@ -1,0 +1,309 @@
+/* ==========================================================================
+   TET DINH MUI 2027 WIDGET - STRICTLY SCOPED TO #tet-2027-widget
+   Mọi quy tắc CSS được cô lập bên trong #tet-2027-widget để không ảnh hưởng web gốc.
+   ========================================================================== */
+
+#tet-2027-widget {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(245, 196, 81, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(217, 119, 6, 0.18) 0%, transparent 50%),
+    linear-gradient(155deg, #4b0710 0%, #6d0d1a 46%, #3c050c 100%);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  box-shadow:
+    0 24px 60px -18px rgba(69, 10, 10, 0.55),
+    inset 0 1px 0 rgba(254, 240, 138, 0.28);
+  color: #fef3c7;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  isolation: isolate;
+}
+
+#tet-2027-widget *,
+#tet-2027-widget *::before,
+#tet-2027-widget *::after {
+  box-sizing: border-box;
+}
+
+#tet-2027-widget .tet-font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+#tet-2027-widget .tet-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle traditional silk lattice background texture */
+#tet-2027-widget .tet-silk-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image:
+    radial-gradient(circle at 16px 16px, #fde68a 1.2px, transparent 1.3px),
+    radial-gradient(circle at 0px 0px, #fde68a 1px, transparent 1.1px);
+  background-size: 32px 32px;
+  z-index: 0;
+}
+
+#tet-2027-widget .tet-canvas-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#tet-2027-widget .tet-inner {
+  position: relative;
+  z-index: 3;
+  padding: 28px 20px;
+}
+
+@media (min-width: 640px) {
+  #tet-2027-widget .tet-inner {
+    padding: 36px 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  #tet-2027-widget .tet-inner {
+    padding: 44px 44px;
+  }
+}
+
+/* Glassmorphism surfaces */
+#tet-2027-widget .tet-glass {
+  background: rgba(255, 248, 235, 0.075);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(253, 224, 71, 0.24);
+  box-shadow:
+    0 12px 30px -12px rgba(24, 3, 6, 0.55),
+    inset 0 1px 0 rgba(255, 251, 235, 0.14);
+}
+
+#tet-2027-widget .tet-glass-strong {
+  background: linear-gradient(145deg, rgba(127, 29, 29, 0.62) 0%, rgba(69, 10, 10, 0.72) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  box-shadow:
+    0 16px 36px -14px rgba(15, 2, 4, 0.65),
+    inset 0 1px 0 rgba(254, 240, 138, 0.22);
+}
+
+/* Gold shimmer text accent */
+#tet-2027-widget .tet-gold-text {
+  background: linear-gradient(135deg, #fffbeb 0%, #fcd34d 42%, #f59e0b 75%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Primary & Secondary interactive buttons */
+#tet-2027-widget .tet-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #450a0a;
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+  border: 1px solid rgba(255, 251, 235, 0.65);
+  box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.5);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+#tet-2027-widget .tet-btn-gold:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 12px 24px -6px rgba(251, 191, 36, 0.62);
+}
+
+#tet-2027-widget .tet-btn-gold:active {
+  transform: scale(0.98);
+}
+
+#tet-2027-widget .tet-btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fef3c7;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(253, 224, 71, 0.3);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+#tet-2027-widget .tet-btn-glass:hover {
+  background: rgba(253, 224, 71, 0.16);
+  border-color: rgba(253, 224, 71, 0.55);
+  transform: translateY(-1px);
+}
+
+/* Equalizer bars animation */
+@keyframes tet-eq-bar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+#tet-2027-widget .tet-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 15px;
+}
+
+#tet-2027-widget .tet-eq span {
+  width: 3px;
+  height: 14px;
+  border-radius: 999px;
+  background: #fcd34d;
+  transform-origin: bottom;
+  transform: scaleY(0.35);
+  transition: transform 0.2s ease;
+}
+
+#tet-2027-widget .tet-eq.is-playing span:nth-child(1) {
+  animation: tet-eq-bar 0.72s ease-in-out infinite 0s;
+}
+
+#tet-2027-widget .tet-eq.is-playing span:nth-child(2) {
+  animation: tet-eq-bar 0.58s ease-in-out infinite 0.15s;
+}
+
+#tet-2027-widget .tet-eq.is-playing span:nth-child(3) {
+  animation: tet-eq-bar 0.8s ease-in-out infinite 0.28s;
+}
+
+#tet-2027-widget .tet-eq.is-playing span:nth-child(4) {
+  animation: tet-eq-bar 0.64s ease-in-out infinite 0.1s;
+}
+
+/* Dual Countdown Grid */
+#tet-2027-widget .tet-countdown-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  #tet-2027-widget .tet-countdown-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+#tet-2027-widget .tet-digits-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  #tet-2027-widget .tet-digits-grid {
+    gap: 12px;
+  }
+}
+
+#tet-2027-widget .tet-digit-box {
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+  background: rgba(24, 3, 6, 0.45);
+  border: 1px solid rgba(251, 191, 36, 0.22);
+}
+
+/* Calendar Day Grid: Mobile 2 cols, Tablet 3 cols, Desktop 4 cols */
+#tet-2027-widget .tet-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  #tet-2027-widget .tet-calendar-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  #tet-2027-widget .tet-calendar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+#tet-2027-widget .tet-day-card {
+  position: relative;
+  text-align: left;
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(255, 248, 235, 0.06);
+  border: 1px solid rgba(253, 224, 71, 0.2);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 132px;
+}
+
+#tet-2027-widget .tet-day-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 248, 235, 0.12);
+  border-color: rgba(253, 224, 71, 0.48);
+}
+
+#tet-2027-widget .tet-day-card.is-active {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.24) 0%, rgba(185, 28, 28, 0.5) 100%);
+  border-color: #fcd34d;
+  box-shadow:
+    0 12px 28px -10px rgba(245, 158, 11, 0.45),
+    inset 0 0 0 1px rgba(254, 240, 138, 0.35);
+}
+
+/* Fortune Modal overlay (scoped inside widget) */
+#tet-2027-widget .tet-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(20, 4, 6, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+#tet-2027-widget .tet-modal-panel {
+  width: 100%;
+  max-width: 460px;
+  border-radius: 24px;
+  padding: 26px;
+  background:
+    radial-gradient(circle at top right, rgba(245, 196, 81, 0.2), transparent 50%),
+    linear-gradient(160deg, #5c0a14 0%, #3a040b 100%);
+  border: 1.5px solid rgba(253, 224, 71, 0.5);
+  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.75);
+  color: #fef3c7;
+}

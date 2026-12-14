@@ -11,15 +11,22 @@ interface HighlightItem {
 
 const HIGHLIGHTS: HighlightItem[] = [
   {
-    title: 'Xử lý nhanh chóng',
-    description: 'Tiết kiệm thời gian',
+    title: 'Dễ sử dụng',
+    description: 'Giao diện gọn nhẹ, thao tác nhanh',
     icon: Zap,
     iconColorClass: 'text-[#2563EB] dark:text-blue-400 fill-current',
     iconBgClass: 'bg-blue-50 dark:bg-blue-950/60',
   },
   {
-    title: 'Bảo mật tài liệu',
-    description: 'Xử lý trực tiếp trên trình duyệt',
+    title: 'Xử lý tài liệu thuận tiện',
+    description: 'Chỉnh sửa & xuất tệp ngay lập tức',
+    icon: Heart,
+    iconColorClass: 'text-pink-500 dark:text-pink-400 fill-current',
+    iconBgClass: 'bg-pink-50 dark:bg-pink-950/60',
+  },
+  {
+    title: 'Bảo mật và quyền riêng tư',
+    description: 'Ưu tiên xử lý trực tiếp trên trình duyệt',
     icon: ShieldCheck,
     iconColorClass: 'text-emerald-500 dark:text-emerald-400',
     iconBgClass: 'bg-emerald-50 dark:bg-emerald-950/60',
@@ -30,13 +37,6 @@ const HIGHLIGHTS: HighlightItem[] = [
     icon: MonitorSmartphone,
     iconColorClass: 'text-indigo-600 dark:text-indigo-400',
     iconBgClass: 'bg-indigo-50 dark:bg-indigo-950/60',
-  },
-  {
-    title: 'Miễn phí sử dụng',
-    description: 'Không cần đăng ký tài khoản',
-    icon: Heart,
-    iconColorClass: 'text-pink-500 dark:text-pink-400 fill-current',
-    iconBgClass: 'bg-pink-50 dark:bg-pink-950/60',
   },
 ];
 
