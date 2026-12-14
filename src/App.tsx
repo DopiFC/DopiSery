@@ -4,16 +4,20 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { ToolId } from './types';
+import { getToolTitleById } from './data/tools';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { ToolGrid } from './components/ToolGrid';
 import { PrivacyModal } from './components/PrivacyModal';
 import { DonateModal } from './components/DonateModal';
 import { FeedbackModal } from './components/FeedbackModal';
+import { GuideModal } from './components/GuideModal';
+import { TermsModal } from './components/TermsModal';
 import { MenuDrawer } from './components/MenuDrawer';
 
-// Tools
+// Tools (All existing business logic modules preserved untouched)
 import { PdfToWordTool } from './tools/PdfToWordTool';
 import { ProtectPdfTool } from './tools/ProtectPdfTool';
 import { MergePdfTool } from './tools/MergePdfTool';
@@ -31,6 +35,8 @@ import { MergeExcelTool } from './tools/MergeExcelTool';
 export default function App() {
   const [currentTool, setCurrentTool] = useState<ToolId>('home');
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [isDonateOpen, setIsDonateOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -52,24 +58,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const getToolTitle = (id: ToolId): string => {
-    switch (id) {
-      case 'pdf-to-word': return 'PDF sang Word';
-      case 'protect-pdf': return 'Bảo vệ PDF bằng mật khẩu';
-      case 'merge-pdf': return 'Gộp nhiều PDF';
-      case 'split-pdf': return 'Tách trang PDF';
-      case 'compress-pdf': return 'Nén & Tối ưu PDF';
-      case 'organize-pdf': return 'Xoay, sắp xếp & xóa trang';
-      case 'watermark-pdf': return 'Đóng dấu bản quyền';
-      case 'page-number-pdf': return 'Đánh số trang PDF';
-      case 'images-to-pdf': return 'Hình ảnh sang PDF';
-      case 'extract-text': return 'Trích xuất văn bản';
-      case 'qr-code': return 'Tạo mã QR Offline';
-      case 'text-tools': return 'Bộ đếm & Định dạng văn bản';
-      case 'merge-excel': return 'Gộp các file Excel';
-      default: return '';
-    }
-  };
+  const currentToolTitle = getToolTitleById(currentTool);
 
   const renderActiveTool = () => {
     switch (currentTool) {
@@ -78,6 +67,7 @@ export default function App() {
           <ToolGrid
             onSelectTool={handleSelectTool}
             onOpenPrivacy={() => setIsPrivacyOpen(true)}
+            onOpenGuide={() => setIsGuideOpen(true)}
           />
         );
       case 'pdf-to-word':
@@ -111,39 +101,52 @@ export default function App() {
           <ToolGrid
             onSelectTool={handleSelectTool}
             onOpenPrivacy={() => setIsPrivacyOpen(true)}
+            onOpenGuide={() => setIsGuideOpen(true)}
           />
         );
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#F4F8FF] via-[#F8FAFF] to-[#F3F6FF] dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 text-[#0B132B] dark:text-slate-100 font-sans transition-colors selection:bg-blue-600 selection:text-white">
       {/* Header */}
       <Header
         currentTool={currentTool}
         onSelectTool={handleSelectTool}
         onOpenPrivacy={() => setIsPrivacyOpen(true)}
         isMenuOpen={isMenuOpen}
-        onToggleMenu={() => setIsMenuOpen(!isMenuOpen)}
+        onToggleMenu={() => setIsMenuOpen((prev) => !prev)}
         isDark={isDark}
-        onToggleTheme={() => setIsDark(!isDark)}
+        onToggleTheme={() => setIsDark((prev) => !prev)}
       />
 
       {/* Main Container */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Navigation Breadcrumb when inside a specific tool */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {/* Clean Navigation Breadcrumb when inside a specific tool */}
         {currentTool !== 'home' && (
-          <div className="mb-6 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-blue-100/80 dark:border-slate-800/80">
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              <button
+                type="button"
+                onClick={() => handleSelectTool('home')}
+                className="inline-flex items-center gap-1.5 text-[#2563EB] dark:text-blue-400 hover:underline transition font-semibold cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Trang chủ</span>
+              </button>
+              <span className="text-slate-300 dark:text-slate-700">/</span>
+              <span className="font-semibold text-[#0B132B] dark:text-slate-100">
+                {currentToolTitle}
+              </span>
+            </div>
+
             <button
-              onClick={() => handleSelectTool('home')}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline transition font-medium cursor-pointer"
+              type="button"
+              onClick={() => setIsMenuOpen(true)}
+              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#2563EB] dark:hover:text-blue-400 transition cursor-pointer"
             >
-              Trang chủ
+              Chuyển công cụ khác →
             </button>
-            <span>/</span>
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {getToolTitle(currentTool)}
-            </span>
           </div>
         )}
 
@@ -154,35 +157,54 @@ export default function App() {
       <Footer
         onSelectTool={handleSelectTool}
         onOpenPrivacy={() => setIsPrivacyOpen(true)}
+        onOpenGuide={() => setIsGuideOpen(true)}
+        onOpenTerms={() => setIsTermsOpen(true)}
         onOpenDonate={() => setIsDonateOpen(true)}
         onOpenFeedback={() => setIsFeedbackOpen(true)}
       />
 
-      {/* Privacy Policy Modal */}
+      {/* Modals */}
+      <GuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
+        onSelectTool={handleSelectTool}
+      />
+
       <PrivacyModal
         isOpen={isPrivacyOpen}
         onClose={() => setIsPrivacyOpen(false)}
       />
 
-      {/* Donate Modal (Ủng hộ bánh mỳ) */}
+      <TermsModal
+        isOpen={isTermsOpen}
+        onClose={() => setIsTermsOpen(false)}
+      />
+
       <DonateModal
         isOpen={isDonateOpen}
         onClose={() => setIsDonateOpen(false)}
       />
 
-      {/* Feedback Modal (Gửi phản hồi) */}
       <FeedbackModal
         isOpen={isFeedbackOpen}
         onClose={() => setIsFeedbackOpen(false)}
-        currentToolName={getToolTitle(currentTool) || 'Trang chủ'}
+        currentToolName={currentToolTitle || 'Trang chủ'}
       />
 
-      {/* Right-Side Full Features Menu Drawer - Mounted at root to ensure 100% visibility */}
+      {/* Right-Side Full Features Menu Drawer */}
       <MenuDrawer
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
         currentTool={currentTool}
         onSelectTool={handleSelectTool}
+        onOpenGuide={() => {
+          setIsMenuOpen(false);
+          setIsGuideOpen(true);
+        }}
+        onOpenTerms={() => {
+          setIsMenuOpen(false);
+          setIsTermsOpen(true);
+        }}
         onOpenDonate={() => {
           setIsMenuOpen(false);
           setIsDonateOpen(true);
