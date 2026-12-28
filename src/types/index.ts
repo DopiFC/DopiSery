@@ -1,6 +1,7 @@
 export type ToolId =
   | 'home'
   | 'pdf-to-word'
+  | 'word-to-pdf'
   | 'protect-pdf'
   | 'merge-pdf'
   | 'split-pdf'
@@ -13,6 +14,9 @@ export type ToolId =
   | 'qr-code'
   | 'text-tools'
   | 'merge-excel'
+  | 'finance-overview'
+  | 'loan-calculator'
+  | 'investment-calculator'
   | 'privacy';
 
 export interface ToolItem {

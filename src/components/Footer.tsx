@@ -41,6 +41,13 @@ export const Footer: React.FC<FooterProps> = ({
             aria-label="Liên kết chân trang"
             className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300"
           >
+            <AppLink
+              to="finance-overview"
+              className="hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold transition cursor-pointer"
+            >
+              DopiSery Finance
+            </AppLink>
+            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">|</span>
             <button
               type="button"
               onClick={onOpenGuide}
@@ -66,7 +73,7 @@ export const Footer: React.FC<FooterProps> = ({
             </button>
             <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">|</span>
             <span className="text-slate-500 dark:text-slate-400 font-semibold">
-              Phiên bản v2.4.0
+              Phiên bản v3.0.0
             </span>
           </nav>
 

@@ -80,6 +80,23 @@ export const TOOLS_DATA: ExtendedToolItem[] = [
     capabilities: ['Nhận diện OCR Tiếng Việt', 'Trình soạn thảo trực tiếp', 'Xuất .DOCX & .TXT'],
   },
   {
+    id: 'word-to-pdf',
+    name: 'Word sang PDF',
+    tagline: 'Chuyển .DOCX sang PDF chuẩn Unicode',
+    category: 'convert',
+    isPopular: true,
+    isNew: true,
+    badge: 'Mới',
+    iconName: 'FileDown',
+    description:
+      'Chuyển tài liệu Word (.docx) thành PDF văn bản tìm kiếm được, hỗ trợ bảng, hình ảnh, Header/Footer và dấu tiếng Việt.',
+    keywords: ['word', 'docx', 'pdf', 'word sang pdf', 'word to pdf', 'chuyen doi', 'van ban'],
+    accentColor: 'blue',
+    iconBgClass: 'bg-gradient-to-br from-blue-600 to-cyan-600 border-blue-500/20 shadow-sm shadow-blue-500/25',
+    iconColorClass: 'text-white',
+    capabilities: ['PDF văn bản thật', 'Hỗ trợ bảng, ảnh & tiếng Việt', 'Xem trước trực tiếp'],
+  },
+  {
     id: 'images-to-pdf',
     name: 'Chuyển ảnh sang PDF',
     tagline: 'Ghép JPG, PNG, WebP thành PDF',

@@ -56,6 +56,13 @@ export interface ConversionPerformanceTiming {
   ocrPagesRun: number;
   nativePagesRun: number;
   blankPagesSkipped: number;
+  errorPagesCount?: number;
+}
+
+export interface PdfPageError {
+  pageNumber: number;
+  stage: 'extracting' | 'ocr';
+  message: string;
 }
 
 export type ConversionMode = 'fast' | 'layout';
@@ -89,9 +96,57 @@ function validatePdfSignature(bytes: Uint8Array): void {
   }
 }
 
-async function pageHasPaintedImages(page: pdfjsLib.PDFPageProxy): Promise<boolean> {
+async function withTimeoutAndAbort<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  timeoutMessage: string,
+  signal?: AbortSignal,
+  onCancel?: () => void
+): Promise<T> {
+  if (signal?.aborted) {
+    onCancel?.();
+    throw new Error('Tác vụ chuyển đổi đã được hủy.');
+  }
+
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let onAbortHandler: (() => void) | null = null;
+
+  const racePromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      onCancel?.();
+      reject(new Error(timeoutMessage));
+    }, timeoutMs);
+
+    if (signal) {
+      onAbortHandler = () => {
+        onCancel?.();
+        reject(new Error('Tác vụ chuyển đổi đã được hủy.'));
+      };
+      signal.addEventListener('abort', onAbortHandler, { once: true });
+    }
+  });
+
   try {
-    const opList = await page.getOperatorList();
+    return await Promise.race([promise, racePromise]);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+    if (signal && onAbortHandler) {
+      signal.removeEventListener('abort', onAbortHandler);
+    }
+  }
+}
+
+async function pageHasPaintedImages(
+  page: pdfjsLib.PDFPageProxy,
+  signal?: AbortSignal
+): Promise<boolean> {
+  try {
+    const opList = await withTimeoutAndAbort(
+      page.getOperatorList(),
+      15000,
+      'Quá thời gian phân tích lớp hình ảnh trên trang PDF.',
+      signal
+    );
     const ops = pdfjsLib.OPS;
     for (let i = 0; i < opList.fnArray.length; i++) {
       const fn = opList.fnArray[i];
@@ -104,10 +159,178 @@ async function pageHasPaintedImages(page: pdfjsLib.PDFPageProxy): Promise<boolea
         return true;
       }
     }
-  } catch {
+  } catch (err) {
+    if (signal?.aborted) throw err;
     // Fallback conservatively if operator list unavailable
   }
   return false;
+}
+
+/**
+ * Safely extracts raster images from a native-text PDF page (browser only).
+ * Skips tiny artifacts (<48px) and releases canvas memory immediately.
+ * Non-fatal: returns empty array if image decoding is unsupported in current runtime.
+ */
+async function extractEmbeddedPageImages(
+  page: pdfjsLib.PDFPageProxy,
+  pageNum: number,
+  signal?: AbortSignal,
+  maxImages = 4
+): Promise<string[]> {
+  if (typeof document === 'undefined' || signal?.aborted) {
+    return [];
+  }
+
+  const dataUrls: string[] = [];
+  const seenNames = new Set<string>();
+
+  try {
+    const opList = await withTimeoutAndAbort(
+      page.getOperatorList(),
+      12000,
+      'Quá thời gian đọc danh sách hình ảnh trên trang.',
+      signal
+    );
+    const ops = pdfjsLib.OPS;
+    const imageNames: string[] = [];
+
+    for (let i = 0; i < opList.fnArray.length; i++) {
+      if (opList.fnArray[i] === ops.paintImageXObject) {
+        const arg = opList.argsArray[i]?.[0];
+        if (typeof arg === 'string' && !seenNames.has(arg)) {
+          seenNames.add(arg);
+          imageNames.push(arg);
+          if (imageNames.length >= maxImages) break;
+        }
+      }
+    }
+
+    for (const imgName of imageNames) {
+      if (signal?.aborted) break;
+
+      const imgObj = await new Promise<unknown>((resolve) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            resolve(null);
+          }
+        }, 1200);
+
+        try {
+          if (page.objs.has(imgName)) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(page.objs.get(imgName));
+          } else {
+            page.objs.get(imgName, (obj: unknown) => {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                resolve(obj);
+              }
+            });
+          }
+        } catch {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(null);
+          }
+        }
+      });
+
+      if (!imgObj || typeof imgObj !== 'object') continue;
+      const raw = imgObj as {
+        width?: number;
+        height?: number;
+        data?: Uint8ClampedArray | Uint8Array;
+        bitmap?: ImageBitmap;
+        kind?: number;
+      };
+
+      const w = raw.width || raw.bitmap?.width || 0;
+      const h = raw.height || raw.bitmap?.height || 0;
+      // Skip tiny bullets/spacers or malformed dimensions
+      if (w < 48 || h < 48 || w > 6000 || h > 6000) continue;
+
+      const maxDim = 900;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      const outW = Math.max(1, Math.round(w * scale));
+      const outH = Math.max(1, Math.round(h * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) {
+        canvas.width = 0;
+        canvas.height = 0;
+        continue;
+      }
+
+      try {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outW, outH);
+
+        if (raw.bitmap) {
+          ctx.drawImage(raw.bitmap, 0, 0, outW, outH);
+        } else if (raw.data && raw.data.length > 0) {
+          const srcCanvas = document.createElement('canvas');
+          srcCanvas.width = w;
+          srcCanvas.height = h;
+          const srcCtx = srcCanvas.getContext('2d');
+          if (!srcCtx) continue;
+          try {
+            const rgba = new Uint8ClampedArray(w * h * 4);
+            const pixelCount = w * h;
+            if (raw.data.length === pixelCount * 4) {
+              rgba.set(raw.data);
+            } else if (raw.data.length === pixelCount * 3) {
+              for (let p = 0, q = 0; p < raw.data.length; p += 3, q += 4) {
+                rgba[q] = raw.data[p];
+                rgba[q + 1] = raw.data[p + 1];
+                rgba[q + 2] = raw.data[p + 2];
+                rgba[q + 3] = 255;
+              }
+            } else if (raw.data.length === pixelCount) {
+              for (let p = 0, q = 0; p < raw.data.length; p++, q += 4) {
+                const v = raw.data[p];
+                rgba[q] = v;
+                rgba[q + 1] = v;
+                rgba[q + 2] = v;
+                rgba[q + 3] = 255;
+              }
+            } else {
+              continue;
+            }
+            const imgData = new ImageData(rgba, w, h);
+            srcCtx.putImageData(imgData, 0, 0);
+            ctx.drawImage(srcCanvas, 0, 0, outW, outH);
+          } finally {
+            srcCanvas.width = 0;
+            srcCanvas.height = 0;
+          }
+        } else {
+          continue;
+        }
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        if (dataUrl.startsWith('data:image/jpeg;base64,')) {
+          dataUrls.push(
+            `<figure style="margin:12px 0;text-align:center;"><img src="${dataUrl}" alt="Hình ảnh trang ${pageNum}" style="max-width:100%;height:auto;border-radius:4px;" /></figure>`
+          );
+        }
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+    }
+  } catch {
+    // Non-fatal: keep text output intact even if embedded image extraction fails
+  }
+
+  return dataUrls;
 }
 
 interface OpenedPdf {
@@ -118,7 +341,8 @@ interface OpenedPdf {
 async function openPdfDocument(
   bytes: Uint8Array,
   signal?: AbortSignal,
-  timeoutMs = 45000
+  timeoutMs = 45000,
+  copyBuffer = false
 ): Promise<OpenedPdf> {
   validatePdfSignature(bytes);
 
@@ -126,10 +350,9 @@ async function openPdfDocument(
     throw new Error('Tác vụ đã được hủy.');
   }
 
-  // Pass a copy so PDF.js worker transfer doesn't mutate caller's buffer unexpectedly
-  const dataCopy = new Uint8Array(bytes);
+  const data = copyBuffer ? new Uint8Array(bytes) : bytes;
   const loadingTask = pdfjsLib.getDocument({
-    data: dataCopy,
+    data,
     cMapUrl: getAssetUrl('cmaps/'),
     cMapPacked: true,
     standardFontDataUrl: getAssetUrl('standard_fonts/'),
@@ -329,6 +552,8 @@ export interface ConvertPdfOptions {
   ocrLanguage?: OcrLanguage;
   forceOcr?: boolean;
   mode?: ConversionMode;
+  includeImages?: boolean;
+  preInspectedPages?: PdfPageInspection[];
   signal?: AbortSignal;
   onProgress?: (progress: PageProcessingProgress) => void;
 }
@@ -336,9 +561,12 @@ export interface ConvertPdfOptions {
 export interface ConvertPdfResult {
   html: string;
   totalPages: number;
+  processedPages: number;
   ocrPagesCount: number;
   nativePagesCount: number;
   blankPagesCount: number;
+  extractedImagesCount: number;
+  pageErrors: PdfPageError[];
   timing: ConversionPerformanceTiming;
 }
 
@@ -900,9 +1128,20 @@ export async function convertPdfToEditableHtml(
   let ocrPagesCount = 0;
   let nativePagesCount = 0;
   let blankPagesCount = 0;
+  let processedPages = 0;
+  let extractedImagesCount = 0;
   let ocrSession: OcrSession | null = null;
+  let ocrInitError: string | null = null;
   const pageHtmlChunks: string[] = [];
+  const pageErrors: PdfPageError[] = [];
   const mode = options.mode || 'fast';
+  const includeImages = options.includeImages !== false;
+  const preInspectedMap = new Map<number, PdfPageInspection>();
+  if (options.preInspectedPages) {
+    for (const info of options.preInspectedPages) {
+      preInspectedMap.set(info.pageNumber, info);
+    }
+  }
 
   try {
     for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
@@ -910,12 +1149,26 @@ export async function convertPdfToEditableHtml(
         throw new Error('Tác vụ chuyển đổi đã được hủy theo yêu cầu của bạn.');
       }
 
-      const page = await pdfDoc.getPage(pageNum);
+      let page: pdfjsLib.PDFPageProxy | null = null;
       let pageHtml = '';
+      let activeStage: 'extracting' | 'ocr' = 'extracting';
 
       try {
+        page = await withTimeoutAndAbort(
+          pdfDoc.getPage(pageNum),
+          20000,
+          `Quá thời gian nạp trang ${pageNum}/${totalPages}.`,
+          options.signal
+        );
+
         const viewport = page.getViewport({ scale: 1 });
-        const textContent = await page.getTextContent();
+        const textContent = await withTimeoutAndAbort(
+          page.getTextContent(),
+          25000,
+          `Quá thời gian đọc nội dung văn bản trang ${pageNum}/${totalPages}.`,
+          options.signal
+        );
+
         const rawItems = textContent.items as Array<{
           str?: string;
           transform?: number[];
@@ -929,7 +1182,12 @@ export async function convertPdfToEditableHtml(
 
         const rawText = rawItems.map((it) => it.str || '').join(' ').trim();
         const meaningfulChars = countMeaningfulChars(rawText);
-        const hasImages = options.forceOcr ? true : await pageHasPaintedImages(page);
+        const preInfo = preInspectedMap.get(pageNum);
+        const hasImages = options.forceOcr
+          ? true
+          : preInfo
+          ? preInfo.hasImages
+          : await pageHasPaintedImages(page, options.signal);
 
         const isBlank = !options.forceOcr && meaningfulChars === 0 && !hasImages;
         const hasNativeText =
@@ -938,6 +1196,7 @@ export async function convertPdfToEditableHtml(
 
         if (isBlank) {
           blankPagesCount++;
+          processedPages++;
           options.onProgress?.({
             currentPage: pageNum,
             totalPages,
@@ -950,6 +1209,7 @@ export async function convertPdfToEditableHtml(
           pageHtml = '<p><em>(Trang trống)</em></p>';
         } else if (hasNativeText) {
           // --- FAST PATH: Native Text Extraction with Coordinate Transform ---
+          activeStage = 'extracting';
           nativePagesCount++;
           const tExtractStart = performance.now();
 
@@ -1008,12 +1268,25 @@ export async function convertPdfToEditableHtml(
             });
           }
 
-          pageHtml =
+          let extractedHtml =
             formatRunsToHtmlBlocks(runs, effectiveViewport.width, mode) ||
             '<p><em>(Không tìm thấy nội dung chữ trên trang này)</em></p>';
+
+          // Preserve embedded raster images on mixed native-text pages when running in browser
+          if (includeImages && hasImages) {
+            const imgBlocks = await extractEmbeddedPageImages(page, pageNum, options.signal, 4);
+            if (imgBlocks.length > 0) {
+              extractedImagesCount += imgBlocks.length;
+              extractedHtml += '\n' + imgBlocks.join('\n');
+            }
+          }
+
+          pageHtml = extractedHtml;
+          processedPages++;
           extractTextMs += Math.round(performance.now() - tExtractStart);
         } else {
           // --- SCANNED PAGE PATH: Local OCR with Reused Worker Session ---
+          activeStage = 'ocr';
           ocrPagesCount++;
           const tOcrStart = performance.now();
 
@@ -1027,22 +1300,33 @@ export async function convertPdfToEditableHtml(
             hasOcrPages: true,
           });
 
+          if (ocrInitError) {
+            throw new Error(ocrInitError);
+          }
+
           if (!ocrSession) {
-            ocrSession = await createOcrSession(
-              options.ocrLanguage || 'vie+eng',
-              (status) => {
-                options.onProgress?.({
-                  currentPage: pageNum,
-                  totalPages,
-                  mode: 'ocr',
-                  stage: 'ocr',
-                  message: `Trang ${pageNum}/${totalPages}: ${status}`,
-                  percent: Math.round(((pageNum - 0.8) / totalPages) * 90),
-                  hasOcrPages: true,
-                });
-              },
-              options.signal
-            );
+            try {
+              ocrSession = await createOcrSession(
+                options.ocrLanguage || 'vie+eng',
+                (status) => {
+                  options.onProgress?.({
+                    currentPage: pageNum,
+                    totalPages,
+                    mode: 'ocr',
+                    stage: 'ocr',
+                    message: `Trang ${pageNum}/${totalPages}: ${status}`,
+                    percent: Math.round(((pageNum - 0.8) / totalPages) * 90),
+                    hasOcrPages: true,
+                  });
+                },
+                options.signal
+              );
+            } catch (initErr) {
+              if (options.signal?.aborted) throw initErr;
+              ocrInitError =
+                initErr instanceof Error ? initErr.message : String(initErr);
+              throw initErr;
+            }
           }
 
           if (options.signal?.aborted) {
@@ -1068,10 +1352,23 @@ export async function convertPdfToEditableHtml(
           ctx.fillRect(0, 0, canvas.width, canvas.height);
 
           try {
-            await page.render({
+            const renderTask = page.render({
               canvasContext: ctx,
               viewport: ocrViewport,
-            }).promise;
+            });
+            await withTimeoutAndAbort(
+              renderTask.promise,
+              35000,
+              `Quá thời gian dựng ảnh trang ${pageNum}/${totalPages} để chạy OCR.`,
+              options.signal,
+              () => {
+                try {
+                  renderTask.cancel();
+                } catch {
+                  // ignore
+                }
+              }
+            );
 
             const ocrText = await ocrSession.recognize(
               canvas,
@@ -1107,6 +1404,7 @@ export async function convertPdfToEditableHtml(
             pageHtml =
               ocrParagraphs.join('\n') ||
               '<p><em>(Trang quét không có nội dung chữ rõ ràng)</em></p>';
+            processedPages++;
           } finally {
             // Release canvas RAM immediately after OCR finishes or fails
             canvas.width = 0;
@@ -1115,8 +1413,24 @@ export async function convertPdfToEditableHtml(
 
           ocrMs += Math.round(performance.now() - tOcrStart);
         }
+      } catch (pageErr: unknown) {
+        const errMsg = pageErr instanceof Error ? pageErr.message : String(pageErr);
+        if (options.signal?.aborted || errMsg.includes('đã được hủy')) {
+          throw new Error('Tác vụ chuyển đổi đã được hủy theo yêu cầu của bạn.');
+        }
+
+        pageErrors.push({
+          pageNumber: pageNum,
+          stage: activeStage,
+          message: errMsg,
+        });
+        pageHtml = `<p style="color:#b91c1c;"><em>[Không thể chuyển đổi trang ${pageNum}: ${escapeHtml(errMsg)}]</em></p>`;
       } finally {
-        page.cleanup();
+        try {
+          page?.cleanup();
+        } catch {
+          // ignore cleanup errors
+        }
       }
 
       pageHtmlChunks.push(pageHtml);
@@ -1138,6 +1452,14 @@ export async function convertPdfToEditableHtml(
       ocrSession = null;
     }
     await opened.cleanup();
+  }
+
+  // If every single page failed, surface the error directly instead of returning an error-only document
+  if (totalPages > 0 && processedPages === 0 && pageErrors.length > 0) {
+    const first = pageErrors[0];
+    throw new Error(
+      `Không thể xử lý tài liệu PDF (lỗi từ trang ${first.pageNumber}: ${first.message}).`
+    );
   }
 
   const tBuildStart = performance.now();
@@ -1171,9 +1493,12 @@ export async function convertPdfToEditableHtml(
   return {
     html: fullHtml,
     totalPages,
+    processedPages,
     ocrPagesCount,
     nativePagesCount,
     blankPagesCount,
+    extractedImagesCount,
+    pageErrors,
     timing: {
       loadPdfMs,
       extractTextMs,
@@ -1183,6 +1508,7 @@ export async function convertPdfToEditableHtml(
       ocrPagesRun: ocrPagesCount,
       nativePagesRun: nativePagesCount,
       blankPagesSkipped: blankPagesCount,
+      errorPagesCount: pageErrors.length,
     },
   };
 }

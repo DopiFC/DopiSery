@@ -1,9 +1,9 @@
 import React from 'react';
-import { ShieldCheck, Sun, Moon, Menu, X } from 'lucide-react';
+import { ShieldCheck, Sun, Moon, Menu, X, Landmark, FileText, Home } from 'lucide-react';
 import { ToolId } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { TOTAL_TOOLS_COUNT } from '../data/tools';
-import { AppLink } from '../routes/RouterContext';
+import { AppLink, useRouter } from '../routes/RouterContext';
 
 interface HeaderProps {
   currentTool: ToolId;
@@ -14,13 +14,35 @@ interface HeaderProps {
   onToggleTheme: () => void;
 }
 
+const FINANCE_TOOL_IDS: ToolId[] = [
+  'finance-overview',
+  'loan-calculator',
+  'investment-calculator',
+];
+
 export const Header: React.FC<HeaderProps> = ({
+  currentTool,
   onOpenPrivacy,
   isMenuOpen,
   onToggleMenu,
   isDark,
   onToggleTheme,
 }) => {
+  const { navigate } = useRouter();
+  const isFinanceArea = FINANCE_TOOL_IDS.includes(currentTool);
+  const isOfficeToolPage = currentTool !== 'home' && !isFinanceArea;
+
+  const handleGoOfficeTools = () => {
+    if (currentTool !== 'home') {
+      navigate('home');
+      setTimeout(() => {
+        document.getElementById('tools-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+    } else {
+      document.getElementById('tools-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-blue-100/80 dark:border-slate-800/80 transition-colors">
       <div className="max-w-7xl mx-auto px-2.5 min-[380px]:px-4 sm:px-6 lg:px-8">
@@ -34,8 +56,64 @@ export const Header: React.FC<HeaderProps> = ({
             <BrandLogo size="md" showSubtitle={true} />
           </AppLink>
 
+          {/* Center-Left (Desktop md+): Clean 3-Area Switcher (Trang chủ / Công cụ văn phòng / Tài chính) */}
+          <nav
+            aria-label="Khu vực chính"
+            className="hidden lg:inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 mx-2"
+          >
+            <AppLink
+              to="home"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                currentTool === 'home'
+                  ? 'bg-white dark:bg-slate-900 text-[#0B132B] dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-[#2563EB] dark:hover:text-blue-400'
+              }`}
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>Trang chủ</span>
+            </AppLink>
+
+            <button
+              type="button"
+              onClick={handleGoOfficeTools}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                isOfficeToolPage
+                  ? 'bg-white dark:bg-slate-900 text-[#2563EB] dark:text-blue-400 shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-[#2563EB] dark:hover:text-blue-400'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Công cụ văn phòng</span>
+            </button>
+
+            <AppLink
+              to="finance-overview"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                isFinanceArea
+                  ? 'bg-gradient-to-r from-[#0B132B] to-[#1D4ED8] text-white shadow-xs'
+                  : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
+              }`}
+            >
+              <Landmark className="w-3.5 h-3.5" />
+              <span>Tài chính</span>
+            </AppLink>
+          </nav>
+
           {/* Right: Security Status Pill, Circular Light/Dark Toggle, Pill Hamburger Menu Button at far right edge */}
           <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5 shrink-0 ml-auto">
+            {/* Compact Finance Shortcut on Tablet (md..lg) */}
+            <AppLink
+              to="finance-overview"
+              className={`hidden md:inline-flex lg:hidden items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border transition ${
+                isFinanceArea
+                  ? 'bg-[#0B132B] text-white border-[#0B132B]'
+                  : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+              }`}
+            >
+              <Landmark className="w-3.5 h-3.5" />
+              <span>Tài chính</span>
+            </AppLink>
+
             {/* Security Status Label */}
             <button
               type="button"
@@ -83,7 +161,7 @@ export const Header: React.FC<HeaderProps> = ({
               )}
               <span className="whitespace-nowrap">Menu tính năng</span>
               <span className="hidden min-[390px]:inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-white/20 text-white text-[11px] font-bold">
-                {TOTAL_TOOLS_COUNT}
+                {TOTAL_TOOLS_COUNT + 2}
               </span>
             </button>
           </div>

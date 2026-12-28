@@ -1,12 +1,14 @@
 /**
- * Service to generate real Microsoft Word (.docx) files client-side using 'docx' library.
- * Preserves headings, paragraphs, bold, italic, underline, font family, font size,
- * text colors (hex & rgb), alignments, lists, tables, and page breaks with strict XML sanitization.
+ * Service to generate real editable Microsoft Word (.docx) files client-side using 'docx' v9.
+ * Preserves headings, paragraphs, bold, italic, underline, strikethrough, font family, font size,
+ * text colors (hex & rgb), alignments, bullet/ordered lists, normalized multi-column tables,
+ * embedded images (ImageRun from data:image/*), and page breaks with strict XML 1.0 sanitization.
  */
 import {
   Document,
   Paragraph,
   TextRun,
+  ImageRun,
   HeadingLevel,
   AlignmentType,
   Table,
@@ -28,10 +30,12 @@ interface TextFormat {
   font?: string;
 }
 
+type InlineRunChild = TextRun | ImageRun;
+
 const XML_INVALID_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
 
-function sanitizeXmlText(text: string): string {
-  return text.normalize('NFC').replace(XML_INVALID_RE, '');
+export function sanitizeXmlText(text: string): string {
+  return (text || '').normalize('NFC').replace(XML_INVALID_RE, '');
 }
 
 function normalizeColorToHex6(rawColor: string): string | undefined {
@@ -81,19 +85,144 @@ function parseFontSizePt(rawSize: string): number | undefined {
 
 function mapExecCommandFontSize(sizeAttr: string): number | undefined {
   switch (sizeAttr.trim()) {
-    case '1': return 8;
-    case '2': return 10;
-    case '3': return 12;
-    case '4': return 14;
-    case '5': return 18;
-    case '6': return 24;
-    case '7': return 32;
-    default: return undefined;
+    case '1':
+      return 8;
+    case '2':
+      return 10;
+    case '3':
+      return 12;
+    case '4':
+      return 14;
+    case '5':
+      return 18;
+    case '6':
+      return 24;
+    case '7':
+      return 32;
+    default:
+      return undefined;
   }
 }
 
-function parseInlineNodes(node: Node, currentFormat: TextFormat = {}): TextRun[] {
-  const runs: TextRun[] = [];
+function decodeBase64Bytes(b64: string): Uint8Array | null {
+  try {
+    const cleaned = b64.replace(/\s+/g, '');
+    if (typeof atob === 'function') {
+      const bin = atob(cleaned);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        out[i] = bin.charCodeAt(i);
+      }
+      return out;
+    }
+    if (typeof Buffer !== 'undefined') {
+      return new Uint8Array(Buffer.from(cleaned, 'base64'));
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function sniffRasterDimensions(
+  bytes: Uint8Array,
+  type: 'png' | 'jpg' | 'gif' | 'bmp'
+): { width: number; height: number } | null {
+  try {
+    if (type === 'png' && bytes.length >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const w = view.getUint32(16, false);
+      const h = view.getUint32(20, false);
+      if (w > 0 && h > 0) return { width: w, height: h };
+    }
+    if (type === 'jpg' && bytes.length > 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+      let offset = 2;
+      while (offset + 9 < bytes.length) {
+        if (bytes[offset] !== 0xff) {
+          offset++;
+          continue;
+        }
+        const marker = bytes[offset + 1];
+        if (
+          marker === 0xc0 ||
+          marker === 0xc1 ||
+          marker === 0xc2 ||
+          marker === 0xc3
+        ) {
+          const h = (bytes[offset + 5] << 8) | bytes[offset + 6];
+          const w = (bytes[offset + 7] << 8) | bytes[offset + 8];
+          if (w > 0 && h > 0) return { width: w, height: h };
+          break;
+        }
+        const segLen = (bytes[offset + 2] << 8) | bytes[offset + 3];
+        if (segLen < 2) break;
+        offset += 2 + segLen;
+      }
+    }
+  } catch {
+    // fallback to attribute or default dimensions
+  }
+  return null;
+}
+
+function parseImageElementToRun(
+  imgEl: HTMLElement,
+  maxWidthPx = 540,
+  maxHeightPx = 680
+): ImageRun | null {
+  const src = (imgEl.getAttribute('src') || '').trim();
+  const dataMatch = /^data:image\/(png|jpeg|jpg|gif|bmp);base64,(.+)$/i.exec(src);
+  if (!dataMatch) return null;
+
+  const rawType = dataMatch[1].toLowerCase();
+  const imgType: 'png' | 'jpg' | 'gif' | 'bmp' =
+    rawType === 'jpeg' || rawType === 'jpg'
+      ? 'jpg'
+      : rawType === 'gif'
+      ? 'gif'
+      : rawType === 'bmp'
+      ? 'bmp'
+      : 'png';
+
+  const bytes = decodeBase64Bytes(dataMatch[2]);
+  if (!bytes || bytes.length < 16) return null;
+
+  const attrW =
+    parseFloat(imgEl.getAttribute('data-width') || imgEl.getAttribute('width') || '') || 0;
+  const attrH =
+    parseFloat(imgEl.getAttribute('data-height') || imgEl.getAttribute('height') || '') || 0;
+  const sniffed = sniffRasterDimensions(bytes, imgType);
+
+  let width = attrW > 0 ? attrW : sniffed?.width || 420;
+  let height = attrH > 0 ? attrH : sniffed?.height || 260;
+
+  if (width > maxWidthPx) {
+    const ratio = maxWidthPx / width;
+    width = maxWidthPx;
+    height = height * ratio;
+  }
+  if (height > maxHeightPx) {
+    const ratio = maxHeightPx / height;
+    height = maxHeightPx;
+    width = width * ratio;
+  }
+
+  return new ImageRun({
+    type: imgType,
+    data: bytes,
+    transformation: {
+      width: Math.max(24, Math.round(width)),
+      height: Math.max(24, Math.round(height)),
+    },
+  });
+}
+
+function parseInlineNodes(
+  node: Node,
+  currentFormat: TextFormat = {},
+  maxImgWidthPx = 540
+): InlineRunChild[] {
+  const runs: InlineRunChild[] = [];
 
   for (let i = 0; i < node.childNodes.length; i++) {
     const child = node.childNodes[i];
@@ -109,7 +238,7 @@ function parseInlineNodes(node: Node, currentFormat: TextFormat = {}): TextRun[]
             underline: currentFormat.underline ? {} : undefined,
             strike: currentFormat.strike,
             color: currentFormat.color,
-            size: (currentFormat.sizePt || 12) * 2, // half-points
+            size: (currentFormat.sizePt || 12) * 2,
             font: currentFormat.font,
           })
         );
@@ -117,6 +246,13 @@ function parseInlineNodes(node: Node, currentFormat: TextFormat = {}): TextRun[]
     } else if (child.nodeType === Node.ELEMENT_NODE) {
       const el = child as HTMLElement;
       const tagName = el.tagName.toLowerCase();
+
+      if (tagName === 'img') {
+        const imgRun = parseImageElementToRun(el, maxImgWidthPx);
+        if (imgRun) runs.push(imgRun);
+        continue;
+      }
+
       const newFormat: TextFormat = { ...currentFormat };
 
       if (tagName === 'strong' || tagName === 'b') newFormat.bold = true;
@@ -133,31 +269,31 @@ function parseInlineNodes(node: Node, currentFormat: TextFormat = {}): TextRun[]
         if (sizeAttr) newFormat.sizePt = mapExecCommandFontSize(sizeAttr) || newFormat.sizePt;
       }
 
-      if (el.style.fontWeight === 'bold' || parseInt(el.style.fontWeight || '0', 10) >= 600) {
+      if (el.style?.fontWeight === 'bold' || parseInt(el.style?.fontWeight || '0', 10) >= 600) {
         newFormat.bold = true;
       }
-      if (el.style.fontStyle === 'italic') {
+      if (el.style?.fontStyle === 'italic') {
         newFormat.italics = true;
       }
-      if (el.style.textDecoration && el.style.textDecoration.includes('underline')) {
+      if (el.style?.textDecoration && el.style.textDecoration.includes('underline')) {
         newFormat.underline = true;
       }
-      if (el.style.color) {
+      if (el.style?.color) {
         const parsedHex = normalizeColorToHex6(el.style.color);
         if (parsedHex) newFormat.color = parsedHex;
       }
-      if (el.style.fontSize) {
+      if (el.style?.fontSize) {
         const pt = parseFontSizePt(el.style.fontSize);
         if (pt) newFormat.sizePt = pt;
       }
-      if (el.style.fontFamily) {
+      if (el.style?.fontFamily) {
         newFormat.font = el.style.fontFamily.split(',')[0].replace(/['"]/g, '').trim();
       }
 
       if (tagName === 'br') {
         runs.push(new TextRun({ text: '', break: 1 }));
       } else {
-        runs.push(...parseInlineNodes(el, newFormat));
+        runs.push(...parseInlineNodes(el, newFormat, maxImgWidthPx));
       }
     }
   }
@@ -166,14 +302,14 @@ function parseInlineNodes(node: Node, currentFormat: TextFormat = {}): TextRun[]
 }
 
 function getAlignment(el: HTMLElement): (typeof AlignmentType)[keyof typeof AlignmentType] {
-  const alignStyle = el.style.textAlign || el.getAttribute('align') || '';
-  if (alignStyle === 'center' || el.classList.contains('text-center')) {
+  const alignStyle = el.style?.textAlign || el.getAttribute('align') || '';
+  if (alignStyle === 'center' || el.classList?.contains('text-center')) {
     return AlignmentType.CENTER;
   }
-  if (alignStyle === 'right' || el.classList.contains('text-right')) {
+  if (alignStyle === 'right' || el.classList?.contains('text-right')) {
     return AlignmentType.RIGHT;
   }
-  if (alignStyle === 'justify' || el.classList.contains('text-justify')) {
+  if (alignStyle === 'justify' || el.classList?.contains('text-justify')) {
     return AlignmentType.JUSTIFIED;
   }
   return AlignmentType.LEFT;
@@ -182,6 +318,7 @@ function getAlignment(el: HTMLElement): (typeof AlignmentType)[keyof typeof Alig
 const BLOCK_TAG_NAMES = new Set([
   'p',
   'div',
+  'figure',
   'h1',
   'h2',
   'h3',
@@ -211,12 +348,40 @@ function appendElementToDocChildren(
 ): void {
   const tagName = el.tagName.toLowerCase();
 
-  if (el.classList.contains('page-break') || tagName === 'hr') {
+  if (el.classList?.contains('page-break') || tagName === 'hr') {
     docChildren.push(
       new Paragraph({
         children: [new PageBreak()],
       })
     );
+    return;
+  }
+
+  if (tagName === 'img') {
+    const imgRun = parseImageElementToRun(el, 540);
+    if (imgRun) {
+      docChildren.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [imgRun],
+          spacing: { before: 120, after: 120 },
+        })
+      );
+    }
+    return;
+  }
+
+  if (tagName === 'figure') {
+    const runs = parseInlineNodes(el, defaultFormat, 540);
+    if (runs.length > 0) {
+      docChildren.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: runs,
+          spacing: { before: 120, after: 120 },
+        })
+      );
+    }
     return;
   }
 
@@ -250,7 +415,7 @@ function appendElementToDocChildren(
     return;
   }
 
-  if (tagName === 'h3' || tagName === 'h4') {
+  if (tagName === 'h3' || tagName === 'h4' || tagName === 'h5' || tagName === 'h6') {
     const runs = parseInlineNodes(el, { ...defaultFormat, bold: true, sizePt: 13 });
     if (runs.length > 0) {
       docChildren.push(
@@ -266,27 +431,40 @@ function appendElementToDocChildren(
   }
 
   if (tagName === 'table') {
-    const rows: TableRow[] = [];
-    const trElements = el.querySelectorAll('tr');
+    const trElements = Array.from(el.querySelectorAll('tr'));
+    const rawRowCells = trElements
+      .map((tr) =>
+        Array.from(tr.children).filter((c) => {
+          const t = c.tagName.toLowerCase();
+          return t === 'td' || t === 'th';
+        }) as HTMLElement[]
+      )
+      .filter((cells) => cells.length > 0);
 
-    trElements.forEach((tr) => {
+    const maxCols = rawRowCells.reduce((m, r) => Math.max(m, r.length), 0);
+    if (maxCols === 0) return;
+
+    const colWidthPct = 100 / maxCols;
+    const maxCellImgW = Math.max(80, Math.floor(500 / maxCols));
+
+    const rows: TableRow[] = rawRowCells.map((tdElements) => {
       const cells: TableCell[] = [];
-      const tdElements = tr.querySelectorAll(':scope > th, :scope > td');
-
-      tdElements.forEach((td) => {
-        const isHeader = td.tagName.toLowerCase() === 'th';
-        const tdRuns = parseInlineNodes(td, { ...defaultFormat, bold: isHeader || defaultFormat.bold });
-        const cellParagraphs: Paragraph[] = [
-          new Paragraph({
-            alignment: getAlignment(td as HTMLElement),
-            children: tdRuns.length > 0 ? tdRuns : [new TextRun({ text: '' })],
-          }),
-        ];
+      for (let c = 0; c < maxCols; c++) {
+        const td = tdElements[c];
+        const isHeader = td ? td.tagName.toLowerCase() === 'th' : false;
+        const tdRuns = td
+          ? parseInlineNodes(td, { ...defaultFormat, bold: isHeader || defaultFormat.bold }, maxCellImgW)
+          : [];
 
         cells.push(
           new TableCell({
-            children: cellParagraphs,
-            width: { size: 100 / Math.max(1, tdElements.length), type: WidthType.PERCENTAGE },
+            children: [
+              new Paragraph({
+                alignment: td ? getAlignment(td) : AlignmentType.LEFT,
+                children: tdRuns.length > 0 ? tdRuns : [new TextRun({ text: '' })],
+              }),
+            ],
+            width: { size: colWidthPct, type: WidthType.PERCENTAGE },
             shading: isHeader ? { fill: 'F3F4F6' } : undefined,
             margins: {
               top: 100,
@@ -296,11 +474,8 @@ function appendElementToDocChildren(
             },
           })
         );
-      });
-
-      if (cells.length > 0) {
-        rows.push(new TableRow({ children: cells }));
       }
+      return new TableRow({ children: cells });
     });
 
     if (rows.length > 0) {
@@ -324,7 +499,7 @@ function appendElementToDocChildren(
   }
 
   if (tagName === 'ul') {
-    const lis = el.querySelectorAll(':scope > li');
+    const lis = Array.from(el.children).filter((c) => c.tagName.toLowerCase() === 'li');
     lis.forEach((li) => {
       const runs = parseInlineNodes(li, defaultFormat);
       if (runs.length > 0) {
@@ -342,7 +517,7 @@ function appendElementToDocChildren(
 
   if (tagName === 'ol') {
     let num = 1;
-    const lis = el.querySelectorAll(':scope > li');
+    const lis = Array.from(el.children).filter((c) => c.tagName.toLowerCase() === 'li');
     lis.forEach((li) => {
       const runs = parseInlineNodes(li, defaultFormat);
       if (runs.length > 0) {
@@ -360,7 +535,6 @@ function appendElementToDocChildren(
     return;
   }
 
-  // Handle nested divs created by contentEditable Enter/paste recursively
   if (tagName === 'div' && hasBlockChildElements(el)) {
     processContainerNodes(el, docChildren, defaultFormat);
     return;
@@ -408,18 +582,11 @@ function processContainerNodes(
   }
 }
 
-/**
- * Converts an HTML string from the editor into a valid Microsoft Word (.docx) Blob.
- */
-export async function exportHtmlToDocxBlob(
-  htmlContent: string,
+export function buildWordDocumentFromContainer(
+  container: Element,
   docTitle = 'Tài liệu DopiSery',
   defaultFontFamily = 'Calibri'
-): Promise<Blob> {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(`<div>${htmlContent}</div>`, 'text/html');
-  const container = doc.body.firstElementChild || doc.body;
-
+): Document {
   const docChildren: (Paragraph | Table)[] = [];
   processContainerNodes(container, docChildren, {
     font: defaultFontFamily,
@@ -434,7 +601,7 @@ export async function exportHtmlToDocxBlob(
     );
   }
 
-  const wordDoc = new Document({
+  return new Document({
     title: sanitizeXmlText(docTitle),
     creator: 'DopiSery Smart Document Tools',
     description: 'Chuyển đổi an toàn trên trình duyệt bởi DopiSery',
@@ -454,6 +621,19 @@ export async function exportHtmlToDocxBlob(
       },
     ],
   });
+}
 
+/**
+ * Converts an HTML string from the editor into a valid Microsoft Word (.docx) Blob.
+ */
+export async function exportHtmlToDocxBlob(
+  htmlContent: string,
+  docTitle = 'Tài liệu DopiSery',
+  defaultFontFamily = 'Calibri'
+): Promise<Blob> {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(`<div>${htmlContent}</div>`, 'text/html');
+  const container = doc.body.firstElementChild || doc.body;
+  const wordDoc = buildWordDocumentFromContainer(container, docTitle, defaultFontFamily);
   return await Packer.toBlob(wordDoc);
 }

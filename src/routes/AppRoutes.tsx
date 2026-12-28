@@ -14,6 +14,10 @@ import { ExtractTextPage } from '../pages/ExtractTextPage';
 import { WordCounterPage } from '../pages/WordCounterPage';
 import { QrCodePage } from '../pages/QrCodePage';
 import { MergeExcelPage } from '../pages/MergeExcelPage';
+import { WordToPdfPage } from '../pages/WordToPdfPage';
+import { FinanceOverviewPage } from '../pages/FinanceOverviewPage';
+import { FinanceLoanPage } from '../pages/FinanceLoanPage';
+import { FinanceInvestmentPage } from '../pages/FinanceInvestmentPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 interface AppRoutesProps {
@@ -36,6 +40,8 @@ export const AppRoutes: React.FC<AppRoutesProps> = ({
       return <HomePage onOpenPrivacy={onOpenPrivacy} onOpenGuide={onOpenGuide} />;
     case 'pdf-to-word':
       return <PdfToWordPage />;
+    case 'word-to-pdf':
+      return <WordToPdfPage />;
     case 'protect-pdf':
       return <ProtectPdfPage />;
     case 'merge-pdf':
@@ -60,6 +66,12 @@ export const AppRoutes: React.FC<AppRoutesProps> = ({
       return <QrCodePage />;
     case 'merge-excel':
       return <MergeExcelPage />;
+    case 'finance-overview':
+      return <FinanceOverviewPage />;
+    case 'loan-calculator':
+      return <FinanceLoanPage />;
+    case 'investment-calculator':
+      return <FinanceInvestmentPage />;
     default:
       return <HomePage onOpenPrivacy={onOpenPrivacy} onOpenGuide={onOpenGuide} />;
   }

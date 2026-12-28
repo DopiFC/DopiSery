@@ -12,6 +12,9 @@ import {
   LayoutGrid,
   Scale,
   Search,
+  Landmark,
+  Briefcase,
+  TrendingUp,
 } from 'lucide-react';
 import { ToolId } from '../types';
 import {
@@ -20,9 +23,45 @@ import {
   TOTAL_TOOLS_COUNT,
   ToolCategoryId,
   filterTools,
+  normalizeSearchText,
 } from '../data/tools';
 import { ToolIcon } from './ToolIcon';
 import { AppLink } from '../routes/RouterContext';
+
+interface FinanceMenuLink {
+  id: ToolId;
+  name: string;
+  tagline: string;
+  badge?: string;
+  keywords: string[];
+  icon: 'overview' | 'loan' | 'invest';
+}
+
+const FINANCE_MENU_ITEMS: FinanceMenuLink[] = [
+  {
+    id: 'finance-overview',
+    name: 'Tổng quan DopiSery Finance',
+    tagline: 'Khu vực công cụ tài chính cá nhân độc lập',
+    keywords: ['tai chinh', 'finance', 'tong quan', 'tien te', 'dong tien'],
+    icon: 'overview',
+  },
+  {
+    id: 'loan-calculator',
+    name: 'Ước tính khoản vay',
+    tagline: 'Lịch trả nợ, Actual/365, PMT, DSR & trả trước hạn',
+    badge: 'Mới',
+    keywords: ['vay', 'khoan vay', 'loan', 'lai suat', 'tra gop', 'pmt', 'dsr', 'ngan hang', 'stress test'],
+    icon: 'loan',
+  },
+  {
+    id: 'investment-calculator',
+    name: 'Ước tính lợi nhuận đầu tư',
+    tagline: 'Vàng, Chứng khoán, BĐS, Tiết kiệm, Trái phiếu, Quỹ',
+    badge: '7 kênh',
+    keywords: ['dau tu', 'investment', 'vang', 'chung khoan', 'co phieu', 'bat dong san', 'tiet kiem', 'trai phieu', 'quy', 'xirr', 'roi', 'ytm', 'dca'],
+    icon: 'invest',
+  },
+];
 
 interface MenuDrawerProps {
   isOpen: boolean;
@@ -93,6 +132,15 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
     [drawerQuery]
   );
 
+  const matchingFinanceItems = useMemo(() => {
+    const q = normalizeSearchText(drawerQuery);
+    if (!q) return FINANCE_MENU_ITEMS;
+    return FINANCE_MENU_ITEMS.filter((item) => {
+      const hay = normalizeSearchText(`${item.name} ${item.tagline} ${item.keywords.join(' ')}`);
+      return hay.includes(q);
+    });
+  }, [drawerQuery]);
+
   const toggleGroup = (categoryId: ToolCategoryId) => {
     setExpandedGroups((prev) => ({
       ...prev,
@@ -141,11 +189,11 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                     Menu tính năng
                   </h2>
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 shrink-0">
-                    {TOTAL_TOOLS_COUNT} công cụ
+                    {TOTAL_TOOLS_COUNT + 2} công cụ
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Smart Document Tools • Đầy đủ trang chức năng
+                  Tài liệu Văn phòng & DopiSery Finance
                 </p>
               </div>
             </div>
@@ -167,7 +215,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
               type="text"
               value={drawerQuery}
               onChange={(e) => setDrawerQuery(e.target.value)}
-              placeholder="Tìm nhanh công cụ trong menu..."
+              placeholder="Tìm nhanh: Word, PDF, khoản vay, đầu tư..."
               aria-label="Tìm nhanh công cụ trong menu"
               className="w-full pl-9 pr-8 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-xs text-[#0B132B] dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition"
             />
@@ -211,7 +259,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                     )}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                    Tổng quan bộ công cụ DopiSery
+                    Tổng quan nền tảng DopiSery
                   </p>
                 </div>
               </div>
@@ -219,8 +267,79 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
             </AppLink>
           )}
 
+          {/* SEPARATE AREA: DOPISERY FINANCE (Never mixed into Office categories) */}
+          {matchingFinanceItems.length > 0 && (
+            <div className="rounded-2xl border border-emerald-200/90 dark:border-emerald-800/60 bg-gradient-to-b from-[#0B132B]/[0.03] to-emerald-50/40 dark:from-emerald-950/30 dark:to-slate-900 overflow-hidden">
+              <div className="px-3.5 py-2.5 flex items-center justify-between bg-[#0B132B] text-white">
+                <div className="flex items-center gap-2">
+                  <Landmark className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider">
+                    DopiSery Finance • Tài chính
+                  </span>
+                </div>
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  Khu vực riêng
+                </span>
+              </div>
+              <div className="p-2 space-y-1">
+                {matchingFinanceItems.map((item) => {
+                  const isActive = currentTool === item.id;
+                  const IconComp =
+                    item.icon === 'loan'
+                      ? Briefcase
+                      : item.icon === 'invest'
+                      ? TrendingUp
+                      : Landmark;
+                  return (
+                    <AppLink
+                      key={item.id}
+                      to={item.id}
+                      onNavigate={onClose}
+                      className={`w-full group flex items-center gap-3 p-2.5 rounded-xl transition text-left cursor-pointer ${
+                        isActive
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700'
+                          : 'hover:bg-white dark:hover:bg-slate-800/60 border border-transparent'
+                      }`}
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B132B] to-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <IconComp className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-bold text-[#0B132B] dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-300 leading-snug">
+                            {item.name}
+                          </span>
+                          {item.badge && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                              {item.badge}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                          {item.tagline}
+                        </p>
+                      </div>
+                      {isActive ? (
+                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-emerald-600 transition shrink-0" />
+                      )}
+                    </AppLink>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* OFFICE TOOLS SECTION HEADER */}
+          {matchingTools.length > 0 && (
+            <div className="px-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Công cụ văn phòng & Tài liệu ({matchingTools.length})
+            </div>
+          )}
+
           {/* Accordion Tool Categories with real AppLink URLs */}
-          <div className="space-y-2.5 pt-1">
+          <div className="space-y-2.5">
             {TOOL_CATEGORIES.map((category) => {
               const items = matchingTools.filter((t) => t.category === category.id);
               if (items.length === 0) return null;
@@ -316,7 +435,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
               );
             })}
 
-            {isSearching && matchingTools.length === 0 && (
+            {isSearching && matchingTools.length === 0 && matchingFinanceItems.length === 0 && (
               <div className="p-6 text-center rounded-2xl border border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
                 Không tìm thấy công cụ nào khớp với &ldquo;{drawerQuery}&rdquo;.
               </div>
@@ -422,8 +541,8 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
           </button>
 
           <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 px-1">
-            <span>DopiSery • Smart Document Tools</span>
-            <span className="font-medium">v2.4.0</span>
+            <span>DopiSery • Document & Finance Tools</span>
+            <span className="font-medium">v3.0.0</span>
           </div>
         </div>
       </aside>

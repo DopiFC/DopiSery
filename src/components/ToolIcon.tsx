@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   FileText,
+  FileDown,
   Lock,
   Layers,
   Scissors,
@@ -24,6 +25,8 @@ export const ToolIcon: React.FC<ToolIconProps> = ({ iconName, className = 'w-5 h
   switch (iconName) {
     case 'FileText':
       return <FileText className={className} />;
+    case 'FileDown':
+      return <FileDown className={className} />;
     case 'Lock':
       return <Lock className={className} />;
     case 'Layers':

@@ -28,7 +28,17 @@ export const APP_ROUTES: RouteMeta[] = [
     breadcrumbLabel: 'PDF sang Word',
     description:
       'Chuyển PDF thành tài liệu Word có thể chỉnh sửa trực tiếp. Hỗ trợ PDF chứa văn bản và PDF được quét bằng OCR.',
-    relatedToolIds: ['extract-text', 'images-to-pdf', 'protect-pdf'],
+    relatedToolIds: ['word-to-pdf', 'extract-text', 'protect-pdf'],
+  },
+  {
+    path: '/wordtopdf',
+    toolId: 'word-to-pdf',
+    title: 'Chuyển đổi Word sang PDF | DopiSery',
+    breadcrumbCategory: 'Chuyển đổi tài liệu',
+    breadcrumbLabel: 'Word sang PDF',
+    description:
+      'Chuyển tài liệu Word (.docx) thành PDF văn bản chuẩn Unicode tiếng Việt trực tiếp trên trình duyệt.',
+    relatedToolIds: ['pdf-to-word', 'merge-pdf', 'protect-pdf'],
   },
   {
     path: '/protectpdf',
@@ -108,7 +118,7 @@ export const APP_ROUTES: RouteMeta[] = [
     breadcrumbLabel: 'Ảnh sang PDF',
     description:
       'Ghép nhiều hình ảnh JPG, PNG, WebP thành một tài liệu PDF khổ A4 gọn gàng.',
-    relatedToolIds: ['pdf-to-word', 'merge-pdf', 'compress-pdf'],
+    relatedToolIds: ['pdf-to-word', 'word-to-pdf', 'merge-pdf'],
   },
   {
     path: '/extracttext',
@@ -150,6 +160,36 @@ export const APP_ROUTES: RouteMeta[] = [
       'Gộp nhiều file .xlsx, .xls, .csv thành một tệp duy nhất theo từng Sheet hoặc nối dòng.',
     relatedToolIds: ['pdf-to-word', 'text-tools', 'qr-code'],
   },
+  {
+    path: '/finance',
+    toolId: 'finance-overview',
+    title: 'DopiSery Finance – Công cụ Tài chính Cá nhân',
+    breadcrumbCategory: 'Tài chính',
+    breadcrumbLabel: 'DopiSery Finance',
+    description:
+      'Công cụ hỗ trợ bạn mô phỏng khoản vay, đánh giá dòng tiền và ước tính hiệu quả đầu tư.',
+    relatedToolIds: ['loan-calculator', 'investment-calculator'],
+  },
+  {
+    path: '/finance/loan-calculator',
+    toolId: 'loan-calculator',
+    title: 'Ước tính khoản vay (Loan Calculator) | DopiSery Finance',
+    breadcrumbCategory: 'Tài chính',
+    breadcrumbLabel: 'Ước tính khoản vay',
+    description:
+      'Tính lịch trả nợ theo từng kỳ, Actual/365, PMT, lãi ưu đãi thả nổi, DSR, Stress Test và trả nợ trước hạn.',
+    relatedToolIds: ['investment-calculator', 'finance-overview'],
+  },
+  {
+    path: '/finance/investment-calculator',
+    toolId: 'investment-calculator',
+    title: 'Ước tính lợi nhuận đầu tư (7 kênh tài sản) | DopiSery Finance',
+    breadcrumbCategory: 'Tài chính',
+    breadcrumbLabel: 'Ước tính lợi nhuận đầu tư',
+    description:
+      'Ước tính lợi nhuận cho Vàng, Chứng khoán, Bất động sản, Tiết kiệm, Trái phiếu, Quỹ đầu tư và Dự án kinh doanh với ROI, CAGR, XIRR.',
+    relatedToolIds: ['loan-calculator', 'finance-overview'],
+  },
 ];
 
 export function getRouteByToolId(toolId: ToolId): RouteMeta {
@@ -157,8 +197,9 @@ export function getRouteByToolId(toolId: ToolId): RouteMeta {
 }
 
 export function normalizeRoutePath(rawSubPath: string): string {
-  const cleaned = rawSubPath.trim().toLowerCase().replace(/\/+$/, '');
-  if (!cleaned || cleaned === '/index.html') return '/';
+  let cleaned = rawSubPath.trim().toLowerCase();
+  cleaned = cleaned.replace(/\/index\.html$/i, '').replace(/\.html$/i, '').replace(/\/+$/, '');
+  if (!cleaned) return '/';
   return cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
 }
 

@@ -24,6 +24,7 @@ import {
   convertPdfToEditableHtml,
   PageProcessingProgress,
   PdfDocumentInfo,
+  PdfPageError,
   ConversionPerformanceTiming,
   ConversionMode,
 } from '../services/pdfService';
@@ -46,6 +47,9 @@ export const PdfToWordTool: React.FC<PdfToWordToolProps> = ({ hideHeader = false
   const [convertedHtml, setConvertedHtml] = useState<string | null>(null);
   const [hasExportedDocx, setHasExportedDocx] = useState(false);
   const [timing, setTiming] = useState<ConversionPerformanceTiming | null>(null);
+  const [processedPages, setProcessedPages] = useState<number>(0);
+  const [extractedImagesCount, setExtractedImagesCount] = useState<number>(0);
+  const [pageErrors, setPageErrors] = useState<PdfPageError[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -59,6 +63,9 @@ export const PdfToWordTool: React.FC<PdfToWordToolProps> = ({ hideHeader = false
     setConvertedHtml(null);
     setHasExportedDocx(false);
     setTiming(null);
+    setProcessedPages(0);
+    setExtractedImagesCount(0);
+    setPageErrors([]);
     setForceOcr(false);
     setIsInspecting(true);
 
@@ -86,6 +93,7 @@ export const PdfToWordTool: React.FC<PdfToWordToolProps> = ({ hideHeader = false
     setIsConverting(true);
     setErrorMessage(null);
     setHasExportedDocx(false);
+    setPageErrors([]);
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -95,12 +103,17 @@ export const PdfToWordTool: React.FC<PdfToWordToolProps> = ({ hideHeader = false
         mode: conversionMode,
         ocrLanguage,
         forceOcr,
+        preInspectedPages: docInfo?.pagesInfo,
+        includeImages: true,
         signal: controller.signal,
         onProgress: (p) => setProgress(p),
       });
 
       setConvertedHtml(result.html);
       setTiming(result.timing);
+      setProcessedPages(result.processedPages);
+      setExtractedImagesCount(result.extractedImagesCount);
+      setPageErrors(result.pageErrors);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       if (controller.signal.aborted || msg.includes('hủy')) {
@@ -130,6 +143,9 @@ export const PdfToWordTool: React.FC<PdfToWordToolProps> = ({ hideHeader = false
     setConvertedHtml(null);
     setHasExportedDocx(false);
     setTiming(null);
+    setProcessedPages(0);
+    setExtractedImagesCount(0);
+    setPageErrors([]);
     setProgress(null);
     setErrorMessage(null);
     setForceOcr(false);
@@ -234,7 +250,9 @@ export const PdfToWordTool: React.FC<PdfToWordToolProps> = ({ hideHeader = false
             <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
               <div className="flex items-center gap-2 font-semibold text-[#0B132B] dark:text-white">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Chuyển đổi hoàn tất trong {(timing.totalMs / 1000).toFixed(2)}s</span>
+                <span>
+                  Đã xử lý {processedPages}/{docInfo?.numPages ?? processedPages} trang trong {(timing.totalMs / 1000).toFixed(2)}s
+                </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
                 <span>Nạp PDF: <strong>{timing.loadPdfMs}ms</strong></span>
@@ -242,8 +260,38 @@ export const PdfToWordTool: React.FC<PdfToWordToolProps> = ({ hideHeader = false
                 {timing.ocrPagesRun > 0 && (
                   <span>OCR ({timing.ocrPagesRun} trang): <strong>{(timing.ocrMs / 1000).toFixed(2)}s</strong></span>
                 )}
-                <span>Đóng gói HTML: <strong>{timing.buildDocMs}ms</strong></span>
+                {extractedImagesCount > 0 && (
+                  <span>Ảnh nhúng: <strong>{extractedImagesCount}</strong></span>
+                )}
+                <span>Tạo HTML: <strong>{timing.buildDocMs}ms</strong></span>
               </div>
+            </div>
+          )}
+
+          {/* Partial Page Errors Warning */}
+          {pageErrors.length > 0 && (
+            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-xs space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-bold">
+                  <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span>Phát hiện {pageErrors.length} trang gặp lỗi trong quá trình chuyển đổi:</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleStartConversion}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Chạy lại</span>
+                </button>
+              </div>
+              <ul className="list-disc pl-5 space-y-0.5 text-[11px]">
+                {pageErrors.map((pe) => (
+                  <li key={`${pe.pageNumber}-${pe.stage}`}>
+                    <strong>Trang {pe.pageNumber}</strong> ({pe.stage === 'ocr' ? 'OCR' : 'Trích xuất'}): {pe.message}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 

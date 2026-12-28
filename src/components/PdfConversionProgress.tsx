@@ -64,6 +64,7 @@ const STAGES: StageDefinition[] = [
 
 export const PdfConversionProgress: React.FC<PdfConversionProgressProps> = ({
   progress,
+  conversionMode = 'fast',
   forceOcr = false,
   hasScannedPages = false,
   fileName,
@@ -254,7 +255,9 @@ export const PdfConversionProgress: React.FC<PdfConversionProgressProps> = ({
           Toàn bộ công đoạn xử lý trực tiếp trên CPU thiết bị của bạn.
         </span>
         <span className="font-medium text-slate-600 dark:text-slate-300">
-          Chế độ chuyển nhanh • Không gửi dữ liệu lên mạng
+          {conversionMode === 'layout'
+            ? 'Chế độ ưu tiên bảng biểu & bố cục • Không gửi dữ liệu lên mạng'
+            : 'Chế độ chuyển nhanh • Không gửi dữ liệu lên mạng'}
         </span>
       </div>
     </div>

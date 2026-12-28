@@ -8,6 +8,7 @@ const indexPath = path.join(distDir, 'index.html');
 // Clean routes matching src/routes/routes.ts
 const ROUTE_SLUGS = [
   'pdftoword',
+  'wordtopdf',
   'protectpdf',
   'mergepdf',
   'splitpdf',
@@ -20,6 +21,9 @@ const ROUTE_SLUGS = [
   'wordcounter',
   'qrcode',
   'mergeexcel',
+  'finance',
+  'finance/loan-calculator',
+  'finance/investment-calculator',
 ];
 
 if (fs.existsSync(indexPath)) {
@@ -27,10 +31,12 @@ if (fs.existsSync(indexPath)) {
   fs.copyFileSync(indexPath, path.join(distDir, '404.html'));
   console.log('✓ Created dist/404.html for GitHub Pages SPA fallback');
 
-  // 2. Create static HTML copies for every clean route (e.g. /DopiSery/pdftoword -> HTTP 200)
+  // 2. Create static HTML copies for every clean route (including nested /finance/* routes -> HTTP 200)
   for (const slug of ROUTE_SLUGS) {
     // <slug>.html serves clean URL /DopiSery/<slug> with HTTP 200 and no trailing slash redirect on GitHub Pages
-    fs.copyFileSync(indexPath, path.join(distDir, `${slug}.html`));
+    const directHtmlPath = path.join(distDir, `${slug}.html`);
+    fs.mkdirSync(path.dirname(directHtmlPath), { recursive: true });
+    fs.copyFileSync(indexPath, directHtmlPath);
 
     // <slug>/index.html handles direct trailing-slash requests /DopiSery/<slug>/ with HTTP 200
     const subDir = path.join(distDir, slug);
