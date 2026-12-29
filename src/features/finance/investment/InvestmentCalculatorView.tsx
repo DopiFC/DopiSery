@@ -354,8 +354,8 @@ export const InvestmentCalculatorView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* 7 Asset Class Selector Bar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-2 shadow-2xs">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5">
+      <div className="fin-card-compact p-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
           {ASSET_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = state.asset === tab.id;
@@ -364,13 +364,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setState((prev) => ({ ...prev, asset: tab.id }))}
-                className={`flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  isActive
-                    ? 'bg-gradient-to-r from-[#0B132B] to-[#1E3A8A] text-white shadow-sm'
-                    : 'bg-slate-50/80 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800'
+                className={`last:col-span-2 sm:last:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-bold cursor-pointer ${
+                  isActive ? 'fin-asset-tab-active' : 'fin-asset-tab'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <Icon className="w-4 h-4 shrink-0" />
                 <span className="truncate">{tab.label}</span>
               </button>
             );
@@ -392,26 +390,26 @@ export const InvestmentCalculatorView: React.FC = () => {
       {/* Main 2-Column Investment Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Dedicated Form per Asset Class */}
-        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h2 className="text-sm font-extrabold text-[#0B132B] dark:text-white">
+        <div className="lg:col-span-5 fin-card p-4 sm:p-5 space-y-4">
+          <div className="flex items-center justify-between fin-section-divider pb-3">
+            <h2 className="text-sm font-extrabold fin-text">
               Thông số đầu tư: {activeAssetLabel}
             </h2>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
+            <span className="fin-badge-soft text-[10px] font-bold px-2.5 py-0.5 rounded-full">
               Người dùng tự nhập
             </span>
           </div>
 
           {/* FORM 1: GOLD */}
           {state.asset === 'gold' && (
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Loại vàng</label>
+                  <label className="block font-semibold fin-text mb-1.5">Loại vàng</label>
                   <select
                     value={state.gold.goldType}
                     onChange={(e) => updateAssetState('gold', { goldType: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium"
+                    className="fin-select text-xs font-medium"
                   >
                     <option value="Vàng nhẫn 9999">Vàng nhẫn trơn 9999</option>
                     <option value="Vàng miếng SJC">Vàng miếng SJC</option>
@@ -419,11 +417,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Đơn vị đo</label>
+                  <label className="block font-semibold fin-text mb-1.5">Đơn vị đo</label>
                   <select
                     value={state.gold.unit}
                     onChange={(e) => updateAssetState('gold', { unit: e.target.value as GoldWeightUnit })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium"
+                    className="fin-select text-xs font-medium"
                   >
                     <option value="luong">Lượng / Cây (37,5g)</option>
                     <option value="chi">Chỉ (3,75g)</option>
@@ -435,7 +433,7 @@ export const InvestmentCalculatorView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold fin-text mb-1.5">
                     Khối lượng mua ({state.gold.unit})
                   </label>
                   <input
@@ -444,11 +442,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     step={0.5}
                     value={state.gold.quantity}
                     onChange={(e) => updateAssetState('gold', { quantity: Math.max(0, Number(e.target.value)) })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold fin-text mb-1.5">
                     Thời gian nắm giữ (tháng)
                   </label>
                   <input
@@ -458,19 +456,19 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('gold', { holdingMonths: Math.max(1, Math.floor(Number(e.target.value))) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 text-[11px] text-amber-900 dark:text-amber-200">
+              <div className="fin-badge-gold p-3 rounded-xl text-[11px] tabular-nums">
                 Quy đổi chính xác: <strong>{goldRes.luongTotal} lượng</strong> ={' '}
                 <strong>{goldRes.chiTotal} chỉ</strong> = <strong>{goldRes.gramsTotal} gram</strong>.
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold fin-text mb-1.5">
                     Giá mua / 1 {state.gold.unit} (VNĐ)
                   </label>
                   <input
@@ -481,11 +479,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('gold', { buyPricePerUnitVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold fin-text mb-1.5">
                     Giá bán dự kiến / 1 {state.gold.unit}
                   </label>
                   <input
@@ -496,14 +494,14 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('gold', { expectedSellPricePerUnitVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input fin-input-highlight text-xs font-bold"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Phí mua (VNĐ)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Phí mua (VNĐ)</label>
                   <input
                     type="number"
                     min={0}
@@ -515,11 +513,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                         buyFeeValue: Math.max(0, Number(e.target.value)),
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Phí bán (VNĐ)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Phí bán (VNĐ)</label>
                   <input
                     type="number"
                     min={0}
@@ -531,11 +529,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                         sellFeeValue: Math.max(0, Number(e.target.value)),
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold fin-text mb-1.5">
                     Chi phí lưu giữ / năm (VNĐ)
                   </label>
                   <input
@@ -546,11 +544,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('gold', { annualStorageCostVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold fin-text mb-1.5">
                     Thuế bán vàng (%, mặc định 0%)
                   </label>
                   <input
@@ -561,7 +559,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('gold', { sellTaxPercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
               </div>
@@ -570,23 +568,23 @@ export const InvestmentCalculatorView: React.FC = () => {
 
           {/* FORM 2: STOCKS */}
           {state.asset === 'stocks' && (
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Mã cổ phiếu</label>
+                  <label className="block font-semibold fin-text mb-1.5">Mã cổ phiếu</label>
                   <input
                     type="text"
                     value={state.stocks.ticker}
                     onChange={(e) => updateAssetState('stocks', { ticker: e.target.value.toUpperCase() })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold uppercase"
+                    className="fin-input text-xs font-bold uppercase"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Phương thức mua</label>
+                  <label className="block font-semibold fin-text mb-1.5">Phương thức mua</label>
                   <select
                     value={state.stocks.mode}
                     onChange={(e) => updateAssetState('stocks', { mode: e.target.value as 'lots' | 'dca' })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold"
+                    className="fin-select text-xs font-semibold"
                   >
                     <option value="lots">Mua theo từng đợt (giá vốn BQ)</option>
                     <option value="dca">Tích lũy định kỳ (DCA tháng)</option>
@@ -596,7 +594,7 @@ export const InvestmentCalculatorView: React.FC = () => {
 
               {state.stocks.mode === 'lots' ? (
                 <div className="space-y-2">
-                  <div className="font-semibold text-slate-700 dark:text-slate-300">
+                  <div className="font-semibold fin-text">
                     Các đợt mua (Ngày • Số CP • Giá mua VNĐ)
                   </div>
                   {state.stocks.lots.map((lot, idx) => (
@@ -609,7 +607,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                           next[idx] = { ...lot, date: e.target.value };
                           updateAssetState('stocks', { lots: next });
                         }}
-                        className="col-span-4 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]"
+                        className="fin-input-sm col-span-4 text-[11px]"
                       />
                       <input
                         type="number"
@@ -621,7 +619,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                           updateAssetState('stocks', { lots: next });
                         }}
                         placeholder="SL"
-                        className="col-span-3 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold tabular-nums"
+                        className="fin-input-sm col-span-3 text-[11px] font-bold"
                       />
                       <input
                         type="number"
@@ -634,7 +632,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                           updateAssetState('stocks', { lots: next });
                         }}
                         placeholder="Giá"
-                        className="col-span-4 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold tabular-nums"
+                        className="fin-input-sm col-span-4 text-[11px] font-bold"
                       />
                       <button
                         type="button"
@@ -644,7 +642,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                             lots: state.stocks.lots.filter((l) => l.id !== lot.id),
                           })
                         }
-                        className="col-span-1 text-rose-500 disabled:opacity-30 cursor-pointer flex justify-center"
+                        className="col-span-1 text-[#DC2626] disabled:opacity-30 cursor-pointer flex justify-center"
                         aria-label="Xóa đợt mua"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -666,7 +664,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                         ],
                       })
                     }
-                    className="inline-flex items-center gap-1 font-bold text-[#2563EB] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 font-bold fin-primary-text hover:underline cursor-pointer pt-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Thêm lần mua bổ sung
                   </button>
@@ -674,7 +672,7 @@ export const InvestmentCalculatorView: React.FC = () => {
               ) : (
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block font-semibold mb-1">Vốn ban đầu (VNĐ)</label>
+                    <label className="block font-semibold fin-text mb-1.5">Vốn ban đầu (VNĐ)</label>
                     <input
                       type="number"
                       min={0}
@@ -683,11 +681,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                       onChange={(e) =>
                         updateAssetState('stocks', { dcaInitialAmountVnd: Math.max(0, Number(e.target.value)) })
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">Mua thêm mỗi tháng</label>
+                    <label className="block font-semibold fin-text mb-1.5">Mua thêm mỗi tháng</label>
                     <input
                       type="number"
                       min={0}
@@ -696,11 +694,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                       onChange={(e) =>
                         updateAssetState('stocks', { dcaMonthlyAmountVnd: Math.max(0, Number(e.target.value)) })
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">Số tháng DCA</label>
+                    <label className="block font-semibold fin-text mb-1.5">Số tháng DCA</label>
                     <input
                       type="number"
                       min={1}
@@ -708,11 +706,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                       onChange={(e) =>
                         updateAssetState('stocks', { dcaMonths: Math.max(1, Math.floor(Number(e.target.value))) })
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">Giá CP khởi điểm</label>
+                    <label className="block font-semibold fin-text mb-1.5">Giá CP khởi điểm</label>
                     <input
                       type="number"
                       min={100}
@@ -721,7 +719,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                       onChange={(e) =>
                         updateAssetState('stocks', { dcaInitialSharePriceVnd: Math.max(100, Number(e.target.value)) })
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input text-xs font-bold"
                     />
                   </div>
                 </div>
@@ -729,7 +727,7 @@ export const InvestmentCalculatorView: React.FC = () => {
 
               <div className="grid grid-cols-3 gap-2 pt-1">
                 <div>
-                  <label className="block text-[11px] font-semibold mb-1">Giá bán Thận trọng</label>
+                  <label className="block text-[11px] font-semibold fin-muted mb-1.5">Giá bán Thận trọng</label>
                   <input
                     type="number"
                     step={1000}
@@ -737,11 +735,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('stocks', { conservativeSellPriceVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input-sm w-full text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold mb-1">Giá bán Cơ sở</label>
+                  <label className="block text-[11px] font-semibold fin-primary-text mb-1.5">Giá bán Cơ sở</label>
                   <input
                     type="number"
                     step={1000}
@@ -749,11 +747,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('stocks', { baseSellPriceVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-2.5 py-2 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-300 dark:border-blue-800 font-bold tabular-nums"
+                    className="fin-input-sm fin-input-highlight w-full text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold mb-1">Giá bán Tích cực</label>
+                  <label className="block text-[11px] font-semibold fin-muted mb-1.5">Giá bán Tích cực</label>
                   <input
                     type="number"
                     step={1000}
@@ -761,23 +759,23 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('stocks', { optimisticSellPriceVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input-sm w-full text-xs font-bold"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold mb-1">Ngày bán dự kiến</label>
+                  <label className="block font-semibold fin-text mb-1.5">Ngày bán dự kiến</label>
                   <input
                     type="date"
                     value={state.stocks.sellDate}
                     onChange={(e) => updateAssetState('stocks', { sellDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    className="fin-input text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Cổ tức tiền mặt (đ/CP)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Cổ tức tiền mặt (đ/CP)</label>
                   <input
                     type="number"
                     min={0}
@@ -786,11 +784,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('stocks', { cashDividendPerShareVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Cổ tức bằng cổ phiếu (%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Cổ tức bằng cổ phiếu (%)</label>
                   <input
                     type="number"
                     min={0}
@@ -799,11 +797,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('stocks', { stockDividendRatioPercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Thuế bán CP (%, TNCN 0.1%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Thuế bán CP (%, TNCN 0.1%)</label>
                   <input
                     type="number"
                     min={0}
@@ -812,11 +810,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('stocks', { sellTaxPercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Phí mua / bán CTCK (%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Phí mua / bán CTCK (%)</label>
                   <input
                     type="number"
                     min={0}
@@ -826,11 +824,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                       const v = Math.max(0, Number(e.target.value));
                       updateAssetState('stocks', { buyFeePercent: v, sellFeePercent: v });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Thuế cổ tức tiền mặt (%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Thuế cổ tức tiền mặt (%)</label>
                   <input
                     type="number"
                     min={0}
@@ -839,7 +837,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('stocks', { cashDividendTaxPercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
               </div>
@@ -848,10 +846,10 @@ export const InvestmentCalculatorView: React.FC = () => {
 
           {/* FORM 3: REAL ESTATE */}
           {state.asset === 'real_estate' && (
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold mb-1">Giá mua BĐS (VNĐ)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Giá mua BĐS (VNĐ)</label>
                   <input
                     type="number"
                     step={100_000_000}
@@ -859,11 +857,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('real_estate', { purchasePriceVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Diện tích (m²)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Diện tích (m²)</label>
                   <input
                     type="number"
                     min={1}
@@ -871,12 +869,12 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('real_estate', { areaSqm: Math.max(1, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50 font-bold text-[#0B132B] dark:text-white cursor-pointer">
+              <label className="fin-choice-active flex items-center gap-2.5 p-3 font-bold fin-text cursor-pointer">
                 <input
                   type="checkbox"
                   checked={state.real_estate.useLoan}
@@ -886,9 +884,9 @@ export const InvestmentCalculatorView: React.FC = () => {
               </label>
 
               {state.real_estate.useLoan && (
-                <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div className="fin-subcard grid grid-cols-2 gap-2.5 p-3.5">
                   <div>
-                    <label className="block text-[11px] font-semibold mb-1">Số tiền vay (VNĐ)</label>
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">Số tiền vay (VNĐ)</label>
                     <input
                       type="number"
                       step={50_000_000}
@@ -896,11 +894,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                       onChange={(e) =>
                         updateAssetState('real_estate', { loanAmountVnd: Math.max(0, Number(e.target.value)) })
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input-sm w-full text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold mb-1">Lãi suất vay (%/năm)</label>
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">Lãi suất vay (%/năm)</label>
                     <input
                       type="number"
                       step={0.1}
@@ -910,11 +908,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                           loanAnnualRatePercent: Math.max(0, Number(e.target.value)),
                         })
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input-sm w-full text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold mb-1">Kỳ hạn vay (tháng)</label>
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">Kỳ hạn vay (tháng)</label>
                     <input
                       type="number"
                       min={12}
@@ -924,11 +922,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                           loanTermMonths: Math.max(1, Math.floor(Number(e.target.value))),
                         })
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input-sm w-full text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold mb-1">Phương thức trả nợ</label>
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">Phương thức trả nợ</label>
                     <select
                       value={state.real_estate.loanRepaymentMethod}
                       onChange={(e) =>
@@ -936,7 +934,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                           loanRepaymentMethod: e.target.value as RepaymentMethodType,
                         })
                       }
-                      className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]"
+                      className="fin-select-sm w-full text-[11px]"
                     >
                       <option value="annuity">Trả góp đều (PMT)</option>
                       <option value="declining_equal_principal">Gốc đều giảm dần</option>
@@ -947,7 +945,7 @@ export const InvestmentCalculatorView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold mb-1">Giá thuê / tháng (VNĐ)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Giá thuê / tháng (VNĐ)</label>
                   <input
                     type="number"
                     step={1_000_000}
@@ -955,11 +953,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('real_estate', { monthlyRentVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Tỷ lệ trống phòng (%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Tỷ lệ trống phòng (%)</label>
                   <input
                     type="number"
                     min={0}
@@ -969,11 +967,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('real_estate', { vacancyRatePercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Phí quản lý / tháng</label>
+                  <label className="block font-semibold fin-text mb-1.5">Phí quản lý / tháng</label>
                   <input
                     type="number"
                     step={100_000}
@@ -983,11 +981,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                         monthlyManagementFeeVnd: Math.max(0, Number(e.target.value)),
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Chi phí sửa chữa ban đầu</label>
+                  <label className="block font-semibold fin-text mb-1.5">Chi phí sửa chữa ban đầu</label>
                   <input
                     type="number"
                     step={10_000_000}
@@ -995,11 +993,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('real_estate', { renovationCostVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Số năm nắm giữ</label>
+                  <label className="block font-semibold fin-text mb-1.5">Số năm nắm giữ</label>
                   <input
                     type="number"
                     min={1}
@@ -1010,11 +1008,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                         holdingYears: Math.max(1, Math.floor(Number(e.target.value))),
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Giá bán dự kiến (VNĐ)</label>
+                  <label className="block font-semibold fin-primary-text mb-1.5">Giá bán dự kiến (VNĐ)</label>
                   <input
                     type="number"
                     step={100_000_000}
@@ -1022,11 +1020,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('real_estate', { expectedSalePriceVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-300 dark:border-blue-800 font-bold tabular-nums"
+                    className="fin-input fin-input-highlight text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Thuế TNCN bán BĐS (%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Thuế TNCN bán BĐS (%)</label>
                   <input
                     type="number"
                     min={0}
@@ -1037,11 +1035,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                         sellTransferTaxPercent: Math.max(0, Number(e.target.value)),
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Phí môi giới bán (%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Phí môi giới bán (%)</label>
                   <input
                     type="number"
                     min={0}
@@ -1050,7 +1048,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('real_estate', { sellBrokeragePercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
               </div>
@@ -1059,10 +1057,10 @@ export const InvestmentCalculatorView: React.FC = () => {
 
           {/* FORM 4: SAVINGS */}
           {state.asset === 'savings' && (
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold mb-1">Số tiền gửi (VNĐ)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Số tiền gửi (VNĐ)</label>
                   <input
                     type="number"
                     step={10_000_000}
@@ -1070,11 +1068,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('savings', { principalVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Lãi suất (%/năm)</label>
+                  <label className="block font-semibold fin-primary-text mb-1.5">Lãi suất (%/năm)</label>
                   <input
                     type="number"
                     min={0}
@@ -1083,11 +1081,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('savings', { annualRatePercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input fin-input-highlight text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Kỳ hạn (tháng)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Kỳ hạn (tháng)</label>
                   <input
                     type="number"
                     min={1}
@@ -1095,11 +1093,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('savings', { termMonths: Math.max(1, Math.floor(Number(e.target.value))) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Số chu kỳ tái tục</label>
+                  <label className="block font-semibold fin-text mb-1.5">Số chu kỳ tái tục</label>
                   <input
                     type="number"
                     min={1}
@@ -1108,11 +1106,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('savings', { rolloverCycles: Math.max(1, Math.floor(Number(e.target.value))) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Phương thức nhận lãi</label>
+                  <label className="block font-semibold fin-text mb-1.5">Phương thức nhận lãi</label>
                   <select
                     value={state.savings.payoutMode}
                     onChange={(e) =>
@@ -1120,7 +1118,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                         payoutMode: e.target.value as 'end_of_term' | 'monthly' | 'upfront',
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    className="fin-select text-xs"
                   >
                     <option value="end_of_term">Nhận lãi cuối kỳ</option>
                     <option value="monthly">Nhận lãi hàng tháng</option>
@@ -1128,13 +1126,13 @@ export const InvestmentCalculatorView: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Cơ sở tính ngày</label>
+                  <label className="block font-semibold fin-text mb-1.5">Cơ sở tính ngày</label>
                   <select
                     value={state.savings.dayCountBasis}
                     onChange={(e) =>
                       updateAssetState('savings', { dayCountBasis: e.target.value as DayCountBasis })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    className="fin-select text-xs"
                   >
                     <option value="actual_365">Actual/365 (TT14/2017)</option>
                     <option value="periodic_equal">Định kỳ theo tháng</option>
@@ -1142,7 +1140,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 font-semibold cursor-pointer">
+              <label className="flex items-center gap-2 font-semibold fin-text cursor-pointer">
                 <input
                   type="checkbox"
                   checked={state.savings.compoundOnRollover}
@@ -1151,13 +1149,13 @@ export const InvestmentCalculatorView: React.FC = () => {
                 <span>Tự động nhập lãi vào gốc khi tái tục (lãi kép)</span>
               </label>
 
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
-                <div className="font-bold text-slate-700 dark:text-slate-200">
+              <div className="fin-subcard p-3.5 space-y-2.5">
+                <div className="font-bold fin-text">
                   Mô phỏng rút trước hạn (lãi không kỳ hạn)
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] mb-1">Số ngày thực gửi</label>
+                    <label className="block text-[11px] fin-muted mb-1">Số ngày thực gửi</label>
                     <input
                       type="number"
                       min={1}
@@ -1168,11 +1166,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                           earlyWithdrawDays: Math.max(1, Math.floor(Number(e.target.value))),
                         })
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input-sm w-full text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] mb-1">LS không kỳ hạn (%/năm)</label>
+                    <label className="block text-[11px] fin-muted mb-1">LS không kỳ hạn (%/năm)</label>
                     <input
                       type="number"
                       min={0}
@@ -1181,7 +1179,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                       onChange={(e) =>
                         updateAssetState('savings', { nonTermRatePercent: Math.max(0, Number(e.target.value)) })
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input-sm w-full text-xs font-bold"
                     />
                   </div>
                 </div>
@@ -1191,10 +1189,10 @@ export const InvestmentCalculatorView: React.FC = () => {
 
           {/* FORM 5: BONDS */}
           {state.asset === 'bonds' && (
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold mb-1">Loại trái phiếu</label>
+                  <label className="block font-semibold fin-text mb-1.5">Loại trái phiếu</label>
                   <select
                     value={state.bonds.bondType}
                     onChange={(e) => {
@@ -1204,14 +1202,14 @@ export const InvestmentCalculatorView: React.FC = () => {
                         couponTaxPercent: bType === 'government' ? 0 : 5,
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold"
+                    className="fin-select text-xs font-semibold"
                   >
                     <option value="corporate">Trái phiếu doanh nghiệp (Thuế lãi 5%)</option>
                     <option value="government">Trái phiếu Chính phủ (Miễn thuế lãi 0%)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Số lượng trái phiếu</label>
+                  <label className="block font-semibold fin-text mb-1.5">Số lượng trái phiếu</label>
                   <input
                     type="number"
                     min={1}
@@ -1219,11 +1217,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('bonds', { quantity: Math.max(1, Math.floor(Number(e.target.value))) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Mệnh giá 1 TP (VNĐ)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Mệnh giá 1 TP (VNĐ)</label>
                   <input
                     type="number"
                     step={10_000}
@@ -1231,11 +1229,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('bonds', { faceValueVnd: Math.max(1, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Giá mua thực tế / TP</label>
+                  <label className="block font-semibold fin-primary-text mb-1.5">Giá mua thực tế / TP</label>
                   <input
                     type="number"
                     step={1000}
@@ -1243,11 +1241,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('bonds', { purchasePriceVnd: Math.max(1, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-300 dark:border-blue-800 font-bold tabular-nums"
+                    className="fin-input fin-input-highlight text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Lãi suất Coupon (%/năm)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Lãi suất Coupon (%/năm)</label>
                   <input
                     type="number"
                     min={0}
@@ -1256,17 +1254,17 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('bonds', { couponRatePercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Kỳ trả lãi / năm</label>
+                  <label className="block font-semibold fin-text mb-1.5">Kỳ trả lãi / năm</label>
                   <select
                     value={state.bonds.couponsPerYear}
                     onChange={(e) =>
                       updateAssetState('bonds', { couponsPerYear: Number(e.target.value) as 1 | 2 | 4 })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    className="fin-select text-xs"
                   >
                     <option value={1}>1 lần / năm</option>
                     <option value={2}>2 lần / năm (6 tháng)</option>
@@ -1274,7 +1272,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Số năm đến đáo hạn</label>
+                  <label className="block font-semibold fin-text mb-1.5">Số năm đến đáo hạn</label>
                   <input
                     type="number"
                     min={0.5}
@@ -1283,11 +1281,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('bonds', { yearsToMaturity: Math.max(0.5, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Thuế lãi coupon (%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Thuế lãi coupon (%)</label>
                   <input
                     type="number"
                     min={0}
@@ -1296,7 +1294,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('bonds', { couponTaxPercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
               </div>
@@ -1305,10 +1303,10 @@ export const InvestmentCalculatorView: React.FC = () => {
 
           {/* FORM 6: FUNDS */}
           {state.asset === 'funds' && (
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold mb-1">Loại quỹ</label>
+                  <label className="block font-semibold fin-text mb-1.5">Loại quỹ</label>
                   <select
                     value={state.funds.fundType}
                     onChange={(e) => {
@@ -1318,14 +1316,14 @@ export const InvestmentCalculatorView: React.FC = () => {
                         sellTaxPercent: fType === 'open_ended' && state.funds.holdingMonths >= 24 ? 0 : 0.1,
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold"
+                    className="fin-select text-xs font-semibold"
                   >
                     <option value="open_ended">Quỹ mở (Open-ended)</option>
                     <option value="etf">Quỹ hoán đổi danh mục (ETF)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Thời gian đầu tư (tháng)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Thời gian đầu tư (tháng)</label>
                   <input
                     type="number"
                     min={1}
@@ -1337,11 +1335,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                         sellTaxPercent: state.funds.fundType === 'open_ended' && m >= 24 ? 0 : 0.1,
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Vốn đầu tư ban đầu (VNĐ)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Vốn đầu tư ban đầu (VNĐ)</label>
                   <input
                     type="number"
                     step={5_000_000}
@@ -1349,11 +1347,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('funds', { initialInvestmentVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Góp định kỳ DCA / tháng</label>
+                  <label className="block font-semibold fin-text mb-1.5">Góp định kỳ DCA / tháng</label>
                   <input
                     type="number"
                     step={1_000_000}
@@ -1361,11 +1359,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('funds', { monthlyContributionVnd: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Tỷ suất gộp giả định (%/năm)</label>
+                  <label className="block font-semibold fin-primary-text mb-1.5">Tỷ suất gộp giả định (%/năm)</label>
                   <input
                     type="number"
                     step={0.5}
@@ -1373,11 +1371,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('funds', { expectedAnnualReturnPercent: Number(e.target.value) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-300 dark:border-blue-800 font-bold tabular-nums"
+                    className="fin-input fin-input-highlight text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Phí quản lý quỹ (%/năm)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Phí quản lý quỹ (%/năm)</label>
                   <input
                     type="number"
                     min={0}
@@ -1386,11 +1384,11 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('funds', { annualManagementFeePercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Phí mua / Phí bán CCQ (%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Phí mua / Phí bán CCQ (%)</label>
                   <div className="flex gap-1.5">
                     <input
                       type="number"
@@ -1401,7 +1399,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                         updateAssetState('funds', { buyFeePercent: Math.max(0, Number(e.target.value)) })
                       }
                       aria-label="Phí mua %"
-                      className="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input-sm w-full text-xs font-bold"
                     />
                     <input
                       type="number"
@@ -1414,12 +1412,12 @@ export const InvestmentCalculatorView: React.FC = () => {
                         })
                       }
                       aria-label="Phí bán %"
-                      className="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                      className="fin-input-sm w-full text-xs font-bold"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Thuế bán CCQ (%)</label>
+                  <label className="block font-semibold fin-text mb-1.5">Thuế bán CCQ (%)</label>
                   <input
                     type="number"
                     min={0}
@@ -1428,7 +1426,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateAssetState('funds', { sellTaxPercent: Math.max(0, Number(e.target.value)) })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
               </div>
@@ -1437,19 +1435,19 @@ export const InvestmentCalculatorView: React.FC = () => {
 
           {/* FORM 7: CUSTOM / BUSINESS */}
           {state.asset === 'custom' && (
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-semibold mb-1">Tên dự án / tài sản</label>
+                <label className="block font-semibold fin-text mb-1.5">Tên dự án / tài sản</label>
                 <input
                   type="text"
                   value={state.custom.projectName}
                   onChange={(e) => updateAssetState('custom', { projectName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold"
+                  className="fin-input text-xs font-bold"
                 />
               </div>
 
               <div className="space-y-2">
-                <div className="font-semibold text-slate-700 dark:text-slate-300">
+                <div className="font-semibold fin-text">
                   Bảng dòng tiền theo ngày thực tế (Chi ra / Thu về)
                 </div>
                 {state.custom.cashFlows.map((cf, idx) => (
@@ -1462,7 +1460,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                         next[idx] = { ...cf, date: e.target.value };
                         updateAssetState('custom', { cashFlows: next });
                       }}
-                      className="col-span-4 px-1.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]"
+                      className="fin-input-sm col-span-4 text-[11px]"
                     />
                     <select
                       value={cf.direction}
@@ -1471,7 +1469,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                         next[idx] = { ...cf, direction: e.target.value as 'outflow' | 'inflow' };
                         updateAssetState('custom', { cashFlows: next });
                       }}
-                      className="col-span-3 px-1.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold"
+                      className="fin-select-sm col-span-3 text-[11px] font-semibold"
                     >
                       <option value="outflow">Chi (-)</option>
                       <option value="inflow">Thu (+)</option>
@@ -1486,7 +1484,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                         next[idx] = { ...cf, amountVnd: Math.max(0, Number(e.target.value)) };
                         updateAssetState('custom', { cashFlows: next });
                       }}
-                      className="col-span-4 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold tabular-nums"
+                      className="fin-input-sm col-span-4 text-[11px] font-bold"
                     />
                     <button
                       type="button"
@@ -1496,7 +1494,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                           cashFlows: state.custom.cashFlows.filter((x) => x.id !== cf.id),
                         })
                       }
-                      className="col-span-1 text-rose-500 disabled:opacity-30 cursor-pointer flex justify-center"
+                      className="col-span-1 text-[#DC2626] disabled:opacity-30 cursor-pointer flex justify-center"
                       aria-label="Xóa dòng tiền"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1519,7 +1517,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                       ],
                     })
                   }
-                  className="inline-flex items-center gap-1 font-bold text-[#2563EB] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 font-bold fin-primary-text hover:underline cursor-pointer pt-1"
                 >
                   <Plus className="w-3.5 h-3.5" /> Thêm dòng tiền mới
                 </button>
@@ -1531,7 +1529,7 @@ export const InvestmentCalculatorView: React.FC = () => {
         {/* RIGHT COLUMN: 3 Highlight Cards, KPIs, Exports & Analysis Tabs */}
         <div className="lg:col-span-7 space-y-4">
           {!activeResult.valid && (
-            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs">
+            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-[#DC2626] dark:text-[#F87171] text-xs">
               <div className="font-bold flex items-center gap-1.5 mb-1">
                 <AlertTriangle className="w-4 h-4" />
                 Thông số đầu vào chưa hợp lệ:
@@ -1546,34 +1544,42 @@ export const InvestmentCalculatorView: React.FC = () => {
 
           {activeResult.valid && (
             <>
-              {/* 3 PROMINENT HIGHLIGHT CARDS */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 rounded-2xl bg-[#0B132B] text-white shadow-md">
-                  <div className="text-[11px] text-slate-300 font-semibold">Tổng vốn bỏ ra</div>
+              {/* 3 PROMINENT BIDV BANKING HIGHLIGHT CARDS */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div
+                  className="p-4 rounded-2xl text-white shadow-md border border-[#006B68]/40"
+                  style={{ background: 'linear-gradient(135deg, #003D3B 0%, #005451 100%)' }}
+                >
+                  <div className="text-[11px] text-white/75 font-semibold">Tổng vốn bỏ ra</div>
                   <div className="text-xl font-extrabold tabular-nums mt-1">
                     {formatCompactVnd(activeResult.totalCashOutVnd)}
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+                  <div className="text-[10px] text-white/65 mt-0.5 tabular-nums">
                     {formatVnd(activeResult.totalCashOutVnd)}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#4338CA] text-white shadow-md">
-                  <div className="text-[11px] text-blue-100 font-semibold">Giá trị dự kiến nhận về</div>
+                <div
+                  className="p-4 rounded-2xl text-white shadow-md border border-[#FFC62F]/35 border-t-[3px] border-t-[#FFC62F]"
+                  style={{ background: 'linear-gradient(135deg, #004B49 0%, #006B68 62%, #00827E 100%)' }}
+                >
+                  <div className="text-[11px] text-[#FFC62F] font-bold">Giá trị dự kiến nhận về</div>
                   <div className="text-xl font-extrabold tabular-nums mt-1">
                     {formatCompactVnd(activeResult.expectedValueVnd)}
                   </div>
-                  <div className="text-[10px] text-blue-200 mt-0.5 tabular-nums">
+                  <div className="text-[10px] text-white/80 mt-0.5 tabular-nums">
                     {formatVnd(activeResult.expectedValueVnd)}
                   </div>
                 </div>
 
                 <div
-                  className={`p-4 rounded-2xl text-white shadow-md ${
-                    activeResult.netProfitVnd >= 0
-                      ? 'bg-gradient-to-br from-emerald-600 to-teal-700'
-                      : 'bg-gradient-to-br from-rose-600 to-red-700'
-                  }`}
+                  className="p-4 rounded-2xl text-white shadow-md border border-white/15"
+                  style={{
+                    background:
+                      activeResult.netProfitVnd >= 0
+                        ? 'linear-gradient(135deg, #005E5B 0%, #0D9488 100%)'
+                        : 'linear-gradient(135deg, #B91C1C 0%, #DC2626 100%)',
+                  }}
                 >
                   <div className="text-[11px] text-white/90 font-semibold">
                     Lợi nhuận ròng (sau thuế & phí)
@@ -1582,7 +1588,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                     {activeResult.netProfitVnd >= 0 ? '+' : ''}
                     {formatCompactVnd(activeResult.netProfitVnd)}
                   </div>
-                  <div className="text-[10px] text-white/80 mt-0.5 tabular-nums">
+                  <div className="text-[10px] text-[#FFC62F] font-semibold mt-0.5 tabular-nums">
                     ROI:{' '}
                     {activeResult.roi.valuePercent !== null
                       ? formatPercent(activeResult.roi.valuePercent)
@@ -1597,10 +1603,10 @@ export const InvestmentCalculatorView: React.FC = () => {
 
               {/* Warnings Banner */}
               {activeResult.warnings.length > 0 && (
-                <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-xs space-y-1">
+                <div className="p-3.5 rounded-2xl fin-badge-gold text-xs space-y-1">
                   {activeResult.warnings.map((w, i) => (
                     <div key={i} className="flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{w}</span>
                     </div>
                   ))}
@@ -1608,9 +1614,9 @@ export const InvestmentCalculatorView: React.FC = () => {
               )}
 
               {/* Asset-Specific KPI Strip + Export Actions */}
-              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 shadow-2xs space-y-3">
+              <div className="fin-card p-4 sm:p-5 space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-extrabold text-[#0B132B] dark:text-white">
+                  <div className="text-xs font-extrabold fin-text">
                     Chỉ số chuyên sâu — {activeAssetLabel}
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -1618,7 +1624,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                       type="button"
                       disabled={isExportingPdf}
                       onClick={handleExportPdf}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B132B] hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                      className="fin-btn-primary inline-flex items-center gap-1 px-3 py-1.5 !min-h-[34px] text-[11px] cursor-pointer disabled:opacity-50"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       <span>{isExportingPdf ? 'Đang xuất...' : 'PDF'}</span>
@@ -1629,7 +1635,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                         exportFinanceReportToExcel(buildReportPayload());
                         setExportMessage('Đã xuất Excel (.xlsx) thành công.');
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer"
+                      className="fin-btn-gold inline-flex items-center gap-1 px-3 py-1.5 !min-h-[34px] text-[11px] cursor-pointer"
                     >
                       <FileSpreadsheet className="w-3.5 h-3.5" />
                       <span>Excel</span>
@@ -1640,7 +1646,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                         exportFinanceReportToCsv(buildReportPayload());
                         setExportMessage('Đã xuất CSV (UTF-8 BOM) thành công.');
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                      className="fin-btn-outline inline-flex items-center gap-1 px-3 py-1.5 !min-h-[34px] text-[11px] cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>CSV</span>
@@ -1649,7 +1655,7 @@ export const InvestmentCalculatorView: React.FC = () => {
                 </div>
 
                 {exportMessage && (
-                  <div className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                  <div className="text-xs fin-badge-soft rounded-xl px-3 py-2 flex items-center gap-1.5 font-semibold">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>{exportMessage}</span>
                   </div>
@@ -1659,50 +1665,50 @@ export const InvestmentCalculatorView: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs tabular-nums">
                   {state.asset === 'gold' && (
                     <>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Điểm hòa vốn</div>
-                        <div className="font-bold mt-0.5">{formatVnd(goldRes.breakEvenSellPricePerUnitVnd)}</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Điểm hòa vốn</div>
+                        <div className="font-bold fin-text mt-0.5">{formatVnd(goldRes.breakEvenSellPricePerUnitVnd)}</div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Giá bán đạt +5% ROI</div>
-                        <div className="font-bold text-emerald-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Giá bán đạt +5% ROI</div>
+                        <div className="font-bold text-[#0D9488] dark:text-[#14B8A6] mt-0.5">
                           {formatVnd(goldRes.targetPriceFor5PctRoiVnd)}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Giá bán đạt +10% ROI</div>
-                        <div className="font-bold text-emerald-700 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Giá bán đạt +10% ROI</div>
+                        <div className="font-bold fin-primary-text mt-0.5">
                           {formatVnd(goldRes.targetPriceFor10PctRoiVnd)}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Tổng phí & lưu giữ</div>
-                        <div className="font-bold mt-0.5">{formatVnd(goldRes.totalCostsAndTaxesVnd)}</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Tổng phí & lưu giữ</div>
+                        <div className="font-bold fin-text mt-0.5">{formatVnd(goldRes.totalCostsAndTaxesVnd)}</div>
                       </div>
                     </>
                   )}
 
                   {state.asset === 'stocks' && (
                     <>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Giá vốn bình quân</div>
-                        <div className="font-bold mt-0.5">{formatVnd(stockRes.averageCostPerShareVnd)}/CP</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Giá vốn bình quân</div>
+                        <div className="font-bold fin-text mt-0.5">{formatVnd(stockRes.averageCostPerShareVnd)}/CP</div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Tổng CP (sau cổ tức CP)</div>
-                        <div className="font-bold mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Tổng CP (sau cổ tức CP)</div>
+                        <div className="font-bold fin-text mt-0.5">
                           {stockRes.totalSharesFinal.toLocaleString('vi-VN')} CP
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Cổ tức tiền mặt sau thuế</div>
-                        <div className="font-bold text-emerald-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Cổ tức tiền mặt sau thuế</div>
+                        <div className="font-bold text-[#0D9488] dark:text-[#14B8A6] mt-0.5">
                           {formatVnd(stockRes.netCashDividendsVnd)}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Tổng thuế & phí GD</div>
-                        <div className="font-bold text-rose-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Tổng thuế & phí GD</div>
+                        <div className="font-bold text-[#DC2626] dark:text-[#F87171] mt-0.5">
                           {formatVnd(stockRes.totalCostsAndTaxesVnd)}
                         </div>
                       </div>
@@ -1711,25 +1717,25 @@ export const InvestmentCalculatorView: React.FC = () => {
 
                   {state.asset === 'real_estate' && (
                     <>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">NOI Năm 1 (chưa tính nợ)</div>
-                        <div className="font-bold text-emerald-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">NOI Năm 1 (chưa tính nợ)</div>
+                        <div className="font-bold text-[#0D9488] dark:text-[#14B8A6] mt-0.5">
                           {formatCompactVnd(reRes.year1NoiVnd)}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Gross / Net Yield (Cap Rate)</div>
-                        <div className="font-bold mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Gross / Net Yield (Cap Rate)</div>
+                        <div className="font-bold fin-text mt-0.5">
                           {reRes.grossRentalYieldPercent}% / {reRes.capRatePercent}%
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Cash-on-Cash Năm 1</div>
-                        <div className="font-bold text-blue-600 mt-0.5">{reRes.cashOnCashYear1Percent}%</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Cash-on-Cash Năm 1</div>
+                        <div className="font-bold fin-primary-text mt-0.5">{reRes.cashOnCashYear1Percent}%</div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Dư nợ vay trừ lúc bán</div>
-                        <div className="font-bold text-amber-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Dư nợ vay trừ lúc bán</div>
+                        <div className="font-bold fin-accent-text mt-0.5">
                           {formatCompactVnd(reRes.remainingLoanBalanceAtSaleVnd)}
                         </div>
                       </div>
@@ -1738,27 +1744,27 @@ export const InvestmentCalculatorView: React.FC = () => {
 
                   {state.asset === 'savings' && (
                     <>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Ngày đáo hạn cuối</div>
-                        <div className="font-bold mt-0.5">{formatViDate(savingsRes.maturityDate)}</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Ngày đáo hạn cuối</div>
+                        <div className="font-bold fin-text mt-0.5">{formatViDate(savingsRes.maturityDate)}</div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Lãi suất thực hiệu quả</div>
-                        <div className="font-bold text-emerald-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Lãi suất thực hiệu quả</div>
+                        <div className="font-bold text-[#0D9488] dark:text-[#14B8A6] mt-0.5">
                           {savingsRes.effectiveAnnualYieldPercent ?? '—'}%/năm
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Lãi nếu rút trước hạn</div>
-                        <div className="font-bold text-amber-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Lãi nếu rút trước hạn</div>
+                        <div className="font-bold fin-accent-text mt-0.5">
                           {savingsRes.earlyWithdrawInterestVnd !== null
                             ? formatVnd(savingsRes.earlyWithdrawInterestVnd)
                             : '—'}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Thiệt hại lãi rút sớm</div>
-                        <div className="font-bold text-rose-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Thiệt hại lãi rút sớm</div>
+                        <div className="font-bold text-[#DC2626] dark:text-[#F87171] mt-0.5">
                           {savingsRes.earlyWithdrawInterestLossVnd !== null
                             ? `-${formatVnd(savingsRes.earlyWithdrawInterestLossVnd)}`
                             : '—'}
@@ -1769,48 +1775,48 @@ export const InvestmentCalculatorView: React.FC = () => {
 
                   {state.asset === 'bonds' && (
                     <>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Current Yield</div>
-                        <div className="font-bold mt-0.5">{bondRes.currentYieldPercent}%/năm</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Current Yield</div>
+                        <div className="font-bold fin-text mt-0.5">{bondRes.currentYieldPercent}%/năm</div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">YTM trước thuế</div>
-                        <div className="font-bold text-blue-600 mt-0.5">{bondRes.ytmGrossPercent ?? '—'}%/năm</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">YTM trước thuế</div>
+                        <div className="font-bold fin-primary-text mt-0.5">{bondRes.ytmGrossPercent ?? '—'}%/năm</div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">YTM sau thuế</div>
-                        <div className="font-bold text-emerald-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">YTM sau thuế</div>
+                        <div className="font-bold text-[#0D9488] dark:text-[#14B8A6] mt-0.5">
                           {bondRes.ytmNetAfterTaxPercent ?? '—'}%/năm
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Tổng thuế coupon</div>
-                        <div className="font-bold text-rose-600 mt-0.5">{formatVnd(bondRes.totalCouponTaxVnd)}</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Tổng thuế coupon</div>
+                        <div className="font-bold text-[#DC2626] dark:text-[#F87171] mt-0.5">{formatVnd(bondRes.totalCouponTaxVnd)}</div>
                       </div>
                     </>
                   )}
 
                   {state.asset === 'funds' && (
                     <>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Số CCQ tích lũy</div>
-                        <div className="font-bold mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Số CCQ tích lũy</div>
+                        <div className="font-bold fin-text mt-0.5">
                           {fundRes.totalUnitsAccumulated.toLocaleString('vi-VN')}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">NAV cuối kỳ dự kiến</div>
-                        <div className="font-bold mt-0.5">{formatVnd(fundRes.endingNavVnd)}</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">NAV cuối kỳ dự kiến</div>
+                        <div className="font-bold fin-text mt-0.5">{formatVnd(fundRes.endingNavVnd)}</div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Tỷ suất ròng sau phí QL</div>
-                        <div className="font-bold text-emerald-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Tỷ suất ròng sau phí QL</div>
+                        <div className="font-bold text-[#0D9488] dark:text-[#14B8A6] mt-0.5">
                           {fundRes.netAnnualReturnAfterMgmtFeePercent}%/năm
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Tác động phí & thuế</div>
-                        <div className="font-bold text-rose-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Tác động phí & thuế</div>
+                        <div className="font-bold text-[#DC2626] dark:text-[#F87171] mt-0.5">
                           {formatCompactVnd(fundRes.totalCostsAndTaxesVnd)}
                         </div>
                       </div>
@@ -1819,29 +1825,29 @@ export const InvestmentCalculatorView: React.FC = () => {
 
                   {state.asset === 'custom' && (
                     <>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Tổng dòng tiền thu</div>
-                        <div className="font-bold text-emerald-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Tổng dòng tiền thu</div>
+                        <div className="font-bold text-[#0D9488] dark:text-[#14B8A6] mt-0.5">
                           {formatCompactVnd(customRes.totalGrossInflowsVnd)}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">ROI tổng</div>
-                        <div className="font-bold mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">ROI tổng</div>
+                        <div className="font-bold fin-text mt-0.5">
                           {customRes.roi.valuePercent !== null ? formatPercent(customRes.roi.valuePercent) : 'N/A'}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">XIRR theo ngày</div>
-                        <div className="font-bold text-blue-600 mt-0.5">
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">XIRR theo ngày</div>
+                        <div className="font-bold fin-primary-text mt-0.5">
                           {customRes.xirr.valid && customRes.xirr.valuePercent !== null
                             ? `${customRes.xirr.valuePercent.toFixed(2)}%/năm`
                             : 'Không hội tụ'}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div className="text-[10px] text-slate-500">Thời gian hoàn vốn</div>
-                        <div className="font-bold mt-0.5">{customRes.payback.summaryLabel}</div>
+                      <div className="fin-subcard p-3">
+                        <div className="text-[10px] fin-muted">Thời gian hoàn vốn</div>
+                        <div className="font-bold fin-text mt-0.5">{customRes.payback.summaryLabel}</div>
                       </div>
                     </>
                   )}
@@ -1849,8 +1855,8 @@ export const InvestmentCalculatorView: React.FC = () => {
               </div>
 
               {/* Detail Analysis Tabs */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
-                <div className="flex items-center gap-1 p-2 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
+              <div className="fin-card overflow-hidden">
+                <div className="fin-subtab-bar flex items-center gap-1.5 p-2 overflow-x-auto">
                   {(
                     [
                       { id: 'overview', label: 'Biểu đồ & Phân tích', icon: BarChart3 },
@@ -1865,10 +1871,10 @@ export const InvestmentCalculatorView: React.FC = () => {
                         key={t.id}
                         type="button"
                         onClick={() => setActiveTab(t.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold whitespace-nowrap cursor-pointer ${
                           activeTab === t.id
-                            ? 'bg-white dark:bg-slate-900 text-[#2563EB] dark:text-blue-400 shadow-xs border border-slate-200/80 dark:border-slate-700'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                            ? 'fin-subtab-btn-active'
+                            : 'fin-subtab-btn'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -1885,39 +1891,43 @@ export const InvestmentCalculatorView: React.FC = () => {
                       <InvestmentCharts result={activeResult} assetTitle={activeAssetLabel} />
 
                       {state.asset === 'gold' && goldRes.sensitivityRows.length > 0 && (
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-bold text-[#0B132B] dark:text-white">
+                        <div className="space-y-2.5">
+                          <h4 className="text-sm font-bold fin-text">
                             Ma trận nhạy cảm giá vàng (-10% đến +10%)
                           </h4>
-                          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                            <table className="w-full text-xs text-right border-collapse min-w-[460px]">
+                          <div className="fin-table-wrap">
+                            <table className="fin-table text-xs text-right min-w-[460px]">
                               <thead>
-                                <tr className="bg-slate-100 dark:bg-slate-800 font-bold">
-                                  <th className="py-2 px-3 text-left">Biến động giá bán</th>
-                                  <th className="py-2 px-3">Giá bán / {state.gold.unit}</th>
-                                  <th className="py-2 px-3">Lợi nhuận ròng</th>
-                                  <th className="py-2 px-3">ROI %</th>
+                                <tr className="font-bold">
+                                  <th className="py-2.5 px-3 text-left">Biến động giá bán</th>
+                                  <th className="py-2.5 px-3">Giá bán / {state.gold.unit}</th>
+                                  <th className="py-2.5 px-3">Lợi nhuận ròng</th>
+                                  <th className="py-2.5 px-3">ROI %</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+                              <tbody>
                                 {goldRes.sensitivityRows.map((row) => (
                                   <tr
                                     key={row.deltaPercent}
                                     className={
-                                      row.deltaPercent === 0 ? 'bg-blue-50/50 dark:bg-blue-950/30 font-semibold' : ''
+                                      row.deltaPercent === 0
+                                        ? '!bg-[var(--fin-primary-soft)] font-semibold'
+                                        : ''
                                     }
                                   >
-                                    <td className="py-2 px-3 text-left">{row.label}</td>
-                                    <td className="py-2 px-3">{formatVnd(row.sellPricePerUnitVnd)}</td>
+                                    <td className="py-2.5 px-3 text-left fin-text">{row.label}</td>
+                                    <td className="py-2.5 px-3 fin-text">{formatVnd(row.sellPricePerUnitVnd)}</td>
                                     <td
-                                      className={`py-2 px-3 font-bold ${
-                                        row.netProfitVnd >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                                      className={`py-2.5 px-3 font-bold ${
+                                        row.netProfitVnd >= 0
+                                          ? 'text-[#0D9488] dark:text-[#14B8A6]'
+                                          : 'text-[#DC2626] dark:text-[#F87171]'
                                       }`}
                                     >
                                       {row.netProfitVnd >= 0 ? '+' : ''}
                                       {formatVnd(row.netProfitVnd)}
                                     </td>
-                                    <td className="py-2 px-3">
+                                    <td className="py-2.5 px-3 fin-text">
                                       {row.roiPercent !== null ? `${row.roiPercent}%` : '—'}
                                     </td>
                                   </tr>
@@ -1933,13 +1943,13 @@ export const InvestmentCalculatorView: React.FC = () => {
                   {/* TAB 2: SCENARIOS */}
                   {activeTab === 'scenarios' && (
                     <div className="space-y-3">
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs fin-muted">
                         Bảng so sánh các kịch bản giả định (Thận trọng / Cơ sở / Tích cực). Đây là mô phỏng độ nhạy, không phải cam kết hay dự báo giá tài sản.
                       </p>
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                        <table className="w-full text-xs text-right border-collapse min-w-[560px]">
+                      <div className="fin-table-wrap">
+                        <table className="fin-table text-xs text-right min-w-[560px]">
                           <thead>
-                            <tr className="bg-slate-100 dark:bg-slate-800 font-bold">
+                            <tr className="font-bold">
                               <th className="py-2.5 px-3 text-left">Kịch bản</th>
                               <th className="py-2.5 px-3">Vốn bỏ ra</th>
                               <th className="py-2.5 px-3">Giá trị nhận</th>
@@ -1948,27 +1958,29 @@ export const InvestmentCalculatorView: React.FC = () => {
                               <th className="py-2.5 px-3">XIRR/năm</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+                          <tbody>
                             {activeResult.scenarios.map((sc) => (
-                              <tr key={sc.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                              <tr key={sc.id}>
                                 <td className="py-2.5 px-3 text-left">
-                                  <div className="font-bold text-[#0B132B] dark:text-white">{sc.label}</div>
-                                  <div className="text-[10px] text-slate-500">{sc.assumptionDetail}</div>
+                                  <div className="font-bold fin-text">{sc.label}</div>
+                                  <div className="text-[10px] fin-muted">{sc.assumptionDetail}</div>
                                 </td>
-                                <td className="py-2.5 px-3">{formatCompactVnd(sc.totalCashOutVnd)}</td>
-                                <td className="py-2.5 px-3 font-semibold">{formatCompactVnd(sc.expectedValueVnd)}</td>
+                                <td className="py-2.5 px-3 fin-text">{formatCompactVnd(sc.totalCashOutVnd)}</td>
+                                <td className="py-2.5 px-3 font-semibold fin-text">{formatCompactVnd(sc.expectedValueVnd)}</td>
                                 <td
                                   className={`py-2.5 px-3 font-bold ${
-                                    sc.netProfitVnd >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                                    sc.netProfitVnd >= 0
+                                      ? 'text-[#0D9488] dark:text-[#14B8A6]'
+                                      : 'text-[#DC2626] dark:text-[#F87171]'
                                   }`}
                                 >
                                   {sc.netProfitVnd >= 0 ? '+' : ''}
                                   {formatCompactVnd(sc.netProfitVnd)}
                                 </td>
-                                <td className="py-2.5 px-3">
+                                <td className="py-2.5 px-3 fin-text">
                                   {sc.roiPercent !== null ? `${sc.roiPercent}%` : '—'}
                                 </td>
-                                <td className="py-2.5 px-3 font-semibold text-blue-600 dark:text-blue-400">
+                                <td className="py-2.5 px-3 font-bold fin-primary-text">
                                   {sc.xirrPercent !== null ? `${sc.xirrPercent}%` : '—'}
                                 </td>
                               </tr>
@@ -1981,10 +1993,10 @@ export const InvestmentCalculatorView: React.FC = () => {
 
                   {/* TAB 3: CASH FLOW TIMELINE */}
                   {activeTab === 'cashflows' && (
-                    <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                      <table className="w-full text-xs text-right border-collapse min-w-[600px]">
+                    <div className="fin-table-wrap">
+                      <table className="fin-table text-xs text-right min-w-[600px]">
                         <thead>
-                          <tr className="bg-slate-100 dark:bg-slate-800 font-bold">
+                          <tr className="font-bold">
                             <th className="py-2.5 px-3 text-left">Mốc</th>
                             <th className="py-2.5 px-3 text-left">Ngày</th>
                             <th className="py-2.5 px-3">Chi ra</th>
@@ -1993,22 +2005,24 @@ export const InvestmentCalculatorView: React.FC = () => {
                             <th className="py-2.5 px-3">Lãi/Lỗ lũy kế</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+                        <tbody>
                           {activeResult.timeline.map((row, idx) => (
-                            <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                              <td className="py-2 px-3 text-left">
-                                <div className="font-semibold text-[#0B132B] dark:text-white">
+                            <tr key={idx}>
+                              <td className="py-2.5 px-3 text-left">
+                                <div className="font-semibold fin-text">
                                   {row.periodLabel}
                                 </div>
-                                {row.note && <div className="text-[10px] text-slate-400">{row.note}</div>}
+                                {row.note && <div className="text-[10px] fin-muted">{row.note}</div>}
                               </td>
-                              <td className="py-2 px-3 text-left whitespace-nowrap">{formatViDate(row.date)}</td>
-                              <td className="py-2 px-3 text-rose-600">{formatVnd(row.cashOutVnd)}</td>
-                              <td className="py-2 px-3 text-emerald-600">{formatVnd(row.cashInVnd)}</td>
-                              <td className="py-2 px-3 font-medium">{formatVnd(row.endingValueVnd)}</td>
+                              <td className="py-2.5 px-3 text-left whitespace-nowrap fin-muted">{formatViDate(row.date)}</td>
+                              <td className="py-2.5 px-3 text-[#DC2626] dark:text-[#F87171]">{formatVnd(row.cashOutVnd)}</td>
+                              <td className="py-2.5 px-3 text-[#0D9488] dark:text-[#14B8A6]">{formatVnd(row.cashInVnd)}</td>
+                              <td className="py-2.5 px-3 font-medium fin-text">{formatVnd(row.endingValueVnd)}</td>
                               <td
-                                className={`py-2 px-3 font-bold ${
-                                  row.cumulativeProfitVnd >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                                className={`py-2.5 px-3 font-bold ${
+                                  row.cumulativeProfitVnd >= 0
+                                    ? 'text-[#0D9488] dark:text-[#14B8A6]'
+                                    : 'text-[#DC2626] dark:text-[#F87171]'
                                 }`}
                               >
                                 {row.cumulativeProfitVnd >= 0 ? '+' : ''}
@@ -2024,29 +2038,29 @@ export const InvestmentCalculatorView: React.FC = () => {
                   {/* TAB 4: AUDITABLE TAX & FEE CONFIGURATION TABLE */}
                   {activeTab === 'tax_rules' && (
                     <div className="space-y-3 text-xs">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] fin-muted">
                         <span>
-                          Ngày đối chiếu văn bản gần nhất: <strong>{TAX_FEE_CONFIG_LAST_UPDATED}</strong> (áp dụng cá nhân cư trú tại Việt Nam; tổ chức/doanh nghiệp áp dụng luật thuế TNDN riêng).
+                          Ngày đối chiếu văn bản gần nhất: <strong className="fin-text">{TAX_FEE_CONFIG_LAST_UPDATED}</strong> (áp dụng cá nhân cư trú tại Việt Nam; tổ chức/doanh nghiệp áp dụng luật thuế TNDN riêng).
                         </span>
                       </div>
                       <div className="space-y-2.5">
                         {assetTaxRules.length === 0 ? (
-                          <p className="text-slate-500 py-3">
+                          <p className="fin-muted py-3">
                             Tài sản tùy chỉnh không gắn mức thuế cố định — bạn tự nhập tỷ lệ thuế/chi phí theo thực tế dự án.
                           </p>
                         ) : (
                           assetTaxRules.map((rule) => (
                             <div
                               key={rule.id}
-                              className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1.5"
+                              className="fin-subcard p-3.5 space-y-1.5"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-bold text-[#0B132B] dark:text-white">{rule.name}</span>
+                                <span className="font-bold fin-text">{rule.name}</span>
                                 <span
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
                                     rule.status === 'verified_regulation'
-                                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
-                                      : 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+                                      ? 'fin-badge-soft'
+                                      : 'fin-badge-gold'
                                   }`}
                                 >
                                   {rule.status === 'verified_regulation'
@@ -2054,18 +2068,18 @@ export const InvestmentCalculatorView: React.FC = () => {
                                     : 'Tùy biểu phí / người dùng nhập'}
                                 </span>
                               </div>
-                              <div className="text-[11px] text-slate-700 dark:text-slate-300">
+                              <div className="text-[11px] fin-text">
                                 <strong>Cách tính:</strong> {rule.calculationBasis}
                               </div>
-                              <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                                <strong>Căn cứ:</strong> {rule.legalCitation} (Hiệu lực: {rule.effectiveDate})
+                              <div className="text-[11px] fin-muted">
+                                <strong className="fin-text">Căn cứ:</strong> {rule.legalCitation} (Hiệu lực: {rule.effectiveDate})
                               </div>
-                              <p className="text-[11px] text-slate-600 dark:text-slate-400">{rule.notes}</p>
+                              <p className="text-[11px] fin-muted">{rule.notes}</p>
                               <a
                                 href={rule.sourceUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:underline"
+                                className="inline-flex items-center gap-1 text-[11px] font-bold fin-primary-text hover:underline"
                               >
                                 <span>{rule.sourceTitle}</span>
                                 <ExternalLink className="w-3 h-3" />
@@ -2082,8 +2096,8 @@ export const InvestmentCalculatorView: React.FC = () => {
           )}
 
           {/* Mandatory Financial Disclaimer */}
-          <div className="p-3.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
-            <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+          <div className="fin-disclaimer p-3.5 text-[11px] flex items-start gap-2">
+            <Info className="w-4 h-4 text-[var(--fin-accent-text)] shrink-0 mt-0.5" />
             <span>{MANDATORY_FINANCE_DISCLAIMER}</span>
           </div>
         </div>

@@ -335,12 +335,12 @@ export const LoanCalculatorView: React.FC = () => {
 
   const dsrColorClass =
     affordabilityResult.riskBand === 'comfortable'
-      ? 'bg-emerald-500'
+      ? 'bg-[#0D9488]'
       : affordabilityResult.riskBand === 'moderate'
-      ? 'bg-blue-500'
+      ? 'bg-[#006B68]'
       : affordabilityResult.riskBand === 'stretched'
-      ? 'bg-amber-500'
-      : 'bg-rose-600';
+      ? 'bg-[#D97706]'
+      : 'bg-[#DC2626]';
 
   return (
     <div className="space-y-5">
@@ -362,24 +362,24 @@ export const LoanCalculatorView: React.FC = () => {
         {/* LEFT COLUMN: Input Form Groups A -> G */}
         <div className="lg:col-span-5 space-y-4">
           {/* Group A: Loan Info */}
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-              <h2 className="text-sm font-extrabold text-[#0B132B] dark:text-white flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
+          <section className="fin-card p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between fin-section-divider pb-3">
+              <h2 className="text-sm font-extrabold fin-text flex items-center gap-2.5">
+                <span className="fin-section-badge w-6 h-6 text-xs font-bold flex items-center justify-center shrink-0">
                   A
                 </span>
                 Thông tin khoản vay
               </h2>
-              <span className="text-[11px] text-slate-400">Thông số do bạn nhập</span>
+              <span className="text-[11px] fin-muted">Thông số do bạn nhập</span>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold fin-text">
                     Số tiền vay (VNĐ)
                   </label>
-                  <span className="text-xs font-bold text-[#2563EB] dark:text-blue-400 tabular-nums">
+                  <span className="text-xs font-bold fin-primary-text tabular-nums">
                     {formatCompactVnd(input.principalVnd)}
                   </span>
                 </div>
@@ -389,19 +389,19 @@ export const LoanCalculatorView: React.FC = () => {
                   step={10_000_000}
                   value={input.principalVnd}
                   onChange={(e) => updateField('principalVnd', Math.max(0, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-[#0B132B] dark:text-white tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none"
+                  className="fin-input text-sm font-bold"
                 />
-                <div className="flex flex-wrap gap-1.5 mt-2">
+                <div className="flex flex-wrap gap-1.5 mt-2.5">
                   {[300_000_000, 500_000_000, 1_000_000_000, 1_500_000_000, 2_000_000_000, 3_000_000_000].map(
                     (preset) => (
                       <button
                         key={preset}
                         type="button"
                         onClick={() => updateField('principalVnd', preset)}
-                        className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                        className={`px-2.5 py-1 text-[11px] font-semibold tabular-nums cursor-pointer ${
                           input.principalVnd === preset
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                            ? 'fin-quick-pill-active'
+                            : 'fin-quick-pill'
                         }`}
                       >
                         {formatCompactVnd(preset)}
@@ -413,13 +413,13 @@ export const LoanCalculatorView: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold fin-text mb-1.5">
                     Loại khoản vay
                   </label>
                   <select
                     value={input.loanType}
                     onChange={(e) => updateField('loanType', e.target.value as LoanPurposeType)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-[#0B132B] dark:text-white outline-none focus:border-blue-500"
+                    className="fin-select text-xs font-medium"
                   >
                     {LOAN_PURPOSE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -430,21 +430,21 @@ export const LoanCalculatorView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold fin-text mb-1.5">
                     Ngày giải ngân
                   </label>
                   <input
                     type="date"
                     value={input.disbursementDate}
                     onChange={(e) => updateField('disbursementDate', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-[#0B132B] dark:text-white outline-none focus:border-blue-500"
+                    className="fin-input text-xs font-medium"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold fin-text mb-1.5">
                     Thời hạn vay ({input.termMonths} tháng)
                   </label>
                   <div className="flex gap-1.5">
@@ -454,12 +454,12 @@ export const LoanCalculatorView: React.FC = () => {
                       max={input.termUnit === 'years' ? 40 : 480}
                       value={termDisplayValue}
                       onChange={(e) => handleTermDisplayChange(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-[#0B132B] dark:text-white tabular-nums outline-none focus:border-blue-500"
+                      className="fin-input text-sm font-bold"
                     />
                     <select
                       value={input.termUnit}
                       onChange={(e) => updateField('termUnit', e.target.value as 'months' | 'years')}
-                      className="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      className="fin-select !w-auto px-3 text-xs font-semibold shrink-0"
                     >
                       <option value="years">Năm</option>
                       <option value="months">Tháng</option>
@@ -468,16 +468,16 @@ export const LoanCalculatorView: React.FC = () => {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-semibold fin-text">
                       Giá trị TSBĐ (nếu có)
                     </label>
                     {result.ltvPercent !== null && (
                       <span
-                        className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
                           result.ltvPercent > 80
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            ? 'fin-badge-gold'
+                            : 'fin-badge-soft'
                         }`}
                       >
                         LTV: {result.ltvPercent}%
@@ -492,7 +492,7 @@ export const LoanCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateField('collateralValueVnd', Math.max(0, Number(e.target.value)))
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#0B132B] dark:text-white tabular-nums outline-none focus:border-blue-500"
+                    className="fin-input text-xs font-bold"
                   />
                 </div>
               </div>
@@ -500,15 +500,15 @@ export const LoanCalculatorView: React.FC = () => {
           </section>
 
           {/* Group B: Interest Rate Structure */}
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-2xs space-y-4">
-            <h2 className="text-sm font-extrabold text-[#0B132B] dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-              <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+          <section className="fin-card p-4 sm:p-5 space-y-4">
+            <h2 className="text-sm font-extrabold fin-text flex items-center gap-2.5 fin-section-divider pb-3">
+              <span className="fin-section-badge w-6 h-6 text-xs font-bold flex items-center justify-center shrink-0">
                 B
               </span>
               Cấu trúc lãi suất (%/năm)
             </h2>
 
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {(
                 [
                   { id: 'fixed', label: 'Lãi cố định' },
@@ -521,10 +521,10 @@ export const LoanCalculatorView: React.FC = () => {
                   key={mode.id}
                   type="button"
                   onClick={() => updateField('interestStructure', mode.id)}
-                  className={`px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer text-left ${
+                  className={`px-3 py-2.5 text-xs font-bold cursor-pointer text-left ${
                     input.interestStructure === mode.id
-                      ? 'bg-blue-50 dark:bg-blue-950/50 border-[#2563EB] text-[#2563EB] dark:text-blue-300'
-                      : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                      ? 'fin-choice-active fin-primary-text'
+                      : 'fin-choice fin-muted'
                   }`}
                 >
                   {mode.label}
@@ -534,7 +534,7 @@ export const LoanCalculatorView: React.FC = () => {
 
             {input.interestStructure === 'fixed' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold fin-text mb-1.5">
                   Lãi suất cố định suốt thời gian vay (%/năm)
                 </label>
                 <input
@@ -544,7 +544,7 @@ export const LoanCalculatorView: React.FC = () => {
                   step={0.1}
                   value={input.fixedRatePercent}
                   onChange={(e) => updateField('fixedRatePercent', Math.max(0, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-[#0B132B] dark:text-white tabular-nums outline-none focus:border-blue-500"
+                  className="fin-input text-sm font-bold"
                 />
               </div>
             )}
@@ -552,7 +552,7 @@ export const LoanCalculatorView: React.FC = () => {
             {input.interestStructure === 'preferential_floating' && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                     LS ưu đãi (%/năm)
                   </label>
                   <input
@@ -563,11 +563,11 @@ export const LoanCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateField('preferentialRatePercent', Math.max(0, Number(e.target.value)))
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-[#0B132B] dark:text-white tabular-nums"
+                    className="fin-input text-sm font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                     Số tháng ưu đãi
                   </label>
                   <input
@@ -578,11 +578,11 @@ export const LoanCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateField('preferentialMonths', Math.max(0, Math.floor(Number(e.target.value))))
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-[#0B132B] dark:text-white tabular-nums"
+                    className="fin-input text-sm font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                     LS sau ưu đãi (%)
                   </label>
                   <input
@@ -593,7 +593,7 @@ export const LoanCalculatorView: React.FC = () => {
                     onChange={(e) =>
                       updateField('postPreferentialRatePercent', Math.max(0, Number(e.target.value)))
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-[#0B132B] dark:text-white tabular-nums"
+                    className="fin-input text-sm font-bold"
                   />
                 </div>
               </div>
@@ -603,7 +603,7 @@ export const LoanCalculatorView: React.FC = () => {
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                       Lãi suất tham chiếu (%/năm)
                     </label>
                     <input
@@ -614,11 +614,11 @@ export const LoanCalculatorView: React.FC = () => {
                       onChange={(e) =>
                         updateField('referenceRatePercent', Math.max(0, Number(e.target.value)))
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#0B132B] dark:text-white tabular-nums"
+                      className="fin-input text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                       Biên độ cộng thêm (%)
                     </label>
                     <input
@@ -626,11 +626,11 @@ export const LoanCalculatorView: React.FC = () => {
                       step={0.1}
                       value={input.marginPercent}
                       onChange={(e) => updateField('marginPercent', Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#0B132B] dark:text-white tabular-nums"
+                      className="fin-input text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                       Lãi suất sàn (%/năm, tùy chọn)
                     </label>
                     <input
@@ -644,11 +644,11 @@ export const LoanCalculatorView: React.FC = () => {
                           e.target.value === '' ? undefined : Math.max(0, Number(e.target.value))
                         )
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#0B132B] dark:text-white tabular-nums"
+                      className="fin-input text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                       Lãi suất trần (%/năm, tùy chọn)
                     </label>
                     <input
@@ -662,13 +662,13 @@ export const LoanCalculatorView: React.FC = () => {
                           e.target.value === '' ? undefined : Math.max(0, Number(e.target.value))
                         )
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#0B132B] dark:text-white tabular-nums"
+                      className="fin-input text-xs font-bold"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                       Chu kỳ điều chỉnh (tháng)
                     </label>
                     <input
@@ -678,18 +678,18 @@ export const LoanCalculatorView: React.FC = () => {
                       onChange={(e) =>
                         updateField('adjustmentCycleMonths', Math.max(1, Math.floor(Number(e.target.value))))
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#0B132B] dark:text-white tabular-nums"
+                      className="fin-input text-xs font-bold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                       Ngày ĐC đầu tiên (tùy chọn)
                     </label>
                     <input
                       type="date"
                       value={input.firstAdjustmentDate || ''}
                       onChange={(e) => updateField('firstAdjustmentDate', e.target.value || undefined)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-[#0B132B] dark:text-white"
+                      className="fin-input text-xs"
                     />
                   </div>
                 </div>
@@ -711,7 +711,7 @@ export const LoanCalculatorView: React.FC = () => {
                       }}
                       placeholder="Từ T"
                       aria-label="Từ tháng"
-                      className="col-span-3 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs tabular-nums"
+                      className="fin-input-sm col-span-3 text-xs"
                     />
                     <input
                       type="number"
@@ -727,7 +727,7 @@ export const LoanCalculatorView: React.FC = () => {
                       }}
                       placeholder="Đến hết"
                       aria-label="Đến tháng"
-                      className="col-span-4 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs tabular-nums"
+                      className="fin-input-sm col-span-4 text-xs"
                     />
                     <input
                       type="number"
@@ -740,7 +740,7 @@ export const LoanCalculatorView: React.FC = () => {
                         updateField('rateStages', next);
                       }}
                       aria-label="Lãi suất %"
-                      className="col-span-3 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums"
+                      className="fin-input-sm col-span-3 text-xs font-bold"
                     />
                     <button
                       type="button"
@@ -751,7 +751,7 @@ export const LoanCalculatorView: React.FC = () => {
                           input.rateStages.filter((s) => s.id !== stage.id)
                         )
                       }
-                      className="col-span-2 p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-30 cursor-pointer flex justify-center"
+                      className="col-span-2 p-2 rounded-lg text-[#DC2626] hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-30 cursor-pointer flex justify-center"
                       aria-label="Xóa giai đoạn"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -773,7 +773,7 @@ export const LoanCalculatorView: React.FC = () => {
                       },
                     ]);
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold fin-primary-text hover:underline cursor-pointer pt-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Thêm giai đoạn lãi suất</span>
@@ -783,9 +783,9 @@ export const LoanCalculatorView: React.FC = () => {
           </section>
 
           {/* Group C & D: Repayment Method, Frequency & Day-Count */}
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-2xs space-y-4">
-            <h2 className="text-sm font-extrabold text-[#0B132B] dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-              <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
+          <section className="fin-card p-4 sm:p-5 space-y-4">
+            <h2 className="text-sm font-extrabold fin-text flex items-center gap-2.5 fin-section-divider pb-3">
+              <span className="fin-section-badge px-2 h-6 text-[11px] font-bold flex items-center justify-center shrink-0">
                 C–D
               </span>
               Phương thức trả nợ & Cơ sở tính lãi
@@ -797,14 +797,14 @@ export const LoanCalculatorView: React.FC = () => {
                   key={m.value}
                   type="button"
                   onClick={() => updateField('repaymentMethod', m.value)}
-                  className={`w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${
+                  className={`w-full text-left p-3 cursor-pointer ${
                     input.repaymentMethod === m.value
-                      ? 'bg-blue-50/90 dark:bg-blue-950/50 border-[#2563EB]'
-                      : 'bg-slate-50/50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/80 hover:border-blue-300'
+                      ? 'fin-choice-active'
+                      : 'fin-choice'
                   }`}
                 >
-                  <div className="text-xs font-bold text-[#0B132B] dark:text-white">{m.title}</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <div className="text-xs font-bold fin-text">{m.title}</div>
+                  <div className="text-[11px] fin-muted mt-0.5">
                     {m.subtitle}
                   </div>
                 </button>
@@ -813,13 +813,13 @@ export const LoanCalculatorView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold fin-text mb-1.5">
                   Tần suất thanh toán
                 </label>
                 <select
                   value={input.paymentFrequency}
                   onChange={(e) => updateField('paymentFrequency', e.target.value as PaymentFrequency)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-[#0B132B] dark:text-white"
+                  className="fin-select text-xs font-semibold"
                 >
                   <option value="monthly">Hàng tháng (12 kỳ/năm)</option>
                   <option value="quarterly">Hàng quý (4 kỳ/năm)</option>
@@ -827,13 +827,13 @@ export const LoanCalculatorView: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold fin-text mb-1.5">
                   Cơ sở tính lãi
                 </label>
                 <select
                   value={input.dayCountBasis}
                   onChange={(e) => updateField('dayCountBasis', e.target.value as DayCountBasis)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-[#0B132B] dark:text-white"
+                  className="fin-select text-xs font-semibold"
                 >
                   {DAY_COUNT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -846,9 +846,9 @@ export const LoanCalculatorView: React.FC = () => {
           </section>
 
           {/* Group E & F: Grace Period & Fees */}
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-2xs space-y-4">
-            <h2 className="text-sm font-extrabold text-[#0B132B] dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-              <span className="w-6 h-6 rounded-lg bg-amber-600 text-white text-xs font-bold flex items-center justify-center">
+          <section className="fin-card p-4 sm:p-5 space-y-4">
+            <h2 className="text-sm font-extrabold fin-text flex items-center gap-2.5 fin-section-divider pb-3">
+              <span className="fin-section-badge px-2 h-6 text-[11px] font-bold flex items-center justify-center shrink-0">
                 E–F
               </span>
               Ân hạn gốc & Phí khoản vay
@@ -856,7 +856,7 @@ export const LoanCalculatorView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold fin-text mb-1.5">
                   Số tháng ân hạn gốc
                 </label>
                 <input
@@ -867,18 +867,18 @@ export const LoanCalculatorView: React.FC = () => {
                   onChange={(e) =>
                     updateField('graceMonths', Math.max(0, Math.floor(Number(e.target.value))))
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#0B132B] dark:text-white tabular-nums"
+                  className="fin-input text-xs font-bold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold fin-text mb-1.5">
                   Lãi trong thời gian ân hạn
                 </label>
                 <select
                   value={input.graceInterestMode}
                   disabled={input.graceMonths === 0}
                   onChange={(e) => updateField('graceInterestMode', e.target.value as GraceInterestMode)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-[#0B132B] dark:text-white disabled:opacity-50"
+                  className="fin-select text-xs font-semibold disabled:opacity-50"
                 >
                   <option value="pay_interest">Vẫn trả lãi định kỳ</option>
                   <option value="defer_interest_no_cap">Hoãn lãi (không nhập gốc)</option>
@@ -891,26 +891,26 @@ export const LoanCalculatorView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowFeesPanel((v) => !v)}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="fin-btn-outline w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Sliders className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <Sliders className="w-3.5 h-3.5 text-[var(--fin-primary)]" />
                   Cấu hình các khoản phí (đang bật {input.fees.filter((f) => f.enabled).length}/{input.fees.length})
                 </span>
-                <span className="text-[#2563EB]">{showFeesPanel ? 'Thu gọn' : 'Tùy chỉnh'}</span>
+                <span className="fin-primary-text">{showFeesPanel ? 'Thu gọn' : 'Tùy chỉnh'}</span>
               </button>
 
               {showFeesPanel && (
-                <div className="mt-2.5 space-y-2">
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="mt-3 space-y-2">
+                  <p className="text-[11px] fin-muted">
                     Chỉ bật các khoản phí thực sự có trong hợp đồng của bạn. Mặc định tất cả đều tắt (0 đ).
                   </p>
                   {input.fees.map((fee, idx) => (
                     <div
                       key={fee.id}
-                      className="p-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/70 space-y-2"
+                      className="fin-subcard p-3 space-y-2"
                     >
-                      <label className="flex items-center gap-2 text-xs font-semibold text-[#0B132B] dark:text-white cursor-pointer">
+                      <label className="flex items-center gap-2 text-xs font-semibold fin-text cursor-pointer">
                         <input
                           type="checkbox"
                           checked={fee.enabled}
@@ -919,7 +919,7 @@ export const LoanCalculatorView: React.FC = () => {
                             next[idx] = { ...fee, enabled: e.target.checked };
                             updateField('fees', next);
                           }}
-                          className="rounded border-slate-300 text-blue-600"
+                          className="rounded"
                         />
                         <span>{fee.name}</span>
                       </label>
@@ -932,7 +932,7 @@ export const LoanCalculatorView: React.FC = () => {
                               next[idx] = { ...fee, timing: e.target.value as 'upfront' | 'periodic' };
                               updateField('fees', next);
                             }}
-                            className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]"
+                            className="fin-select-sm text-[11px]"
                           >
                             <option value="upfront">Một lần</option>
                             <option value="periodic">Định kỳ</option>
@@ -950,7 +950,7 @@ export const LoanCalculatorView: React.FC = () => {
                               };
                               updateField('fees', next);
                             }}
-                            className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]"
+                            className="fin-select-sm text-[11px]"
                           >
                             <option value="fixed_vnd">VNĐ cố định</option>
                             <option value="percent_principal">% Gốc vay</option>
@@ -966,7 +966,7 @@ export const LoanCalculatorView: React.FC = () => {
                               next[idx] = { ...fee, value: Math.max(0, Number(e.target.value)) };
                               updateField('fees', next);
                             }}
-                            className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold tabular-nums"
+                            className="fin-input-sm text-[11px] font-bold"
                           />
                         </div>
                       )}
@@ -978,16 +978,16 @@ export const LoanCalculatorView: React.FC = () => {
           </section>
 
           {/* Group G: Affordability (DSR) Inputs */}
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-2xs space-y-3">
-            <h2 className="text-sm font-extrabold text-[#0B132B] dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-              <span className="w-6 h-6 rounded-lg bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold flex items-center justify-center">
+          <section className="fin-card p-4 sm:p-5 space-y-3.5">
+            <h2 className="text-sm font-extrabold fin-text flex items-center gap-2.5 fin-section-divider pb-3">
+              <span className="fin-section-badge w-6 h-6 text-xs font-bold flex items-center justify-center shrink-0">
                 G
               </span>
               Thu nhập & Nghĩa vụ tài chính (tính DSR)
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                   Thu nhập ròng / tháng (VNĐ)
                 </label>
                 <input
@@ -998,11 +998,11 @@ export const LoanCalculatorView: React.FC = () => {
                   onChange={(e) =>
                     setAffordability((p) => ({ ...p, netMonthlyIncomeVnd: Math.max(0, Number(e.target.value)) }))
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums"
+                  className="fin-input text-xs font-bold"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                   Chi phí sinh hoạt / tháng
                 </label>
                 <input
@@ -1016,11 +1016,11 @@ export const LoanCalculatorView: React.FC = () => {
                       monthlyLivingExpensesVnd: Math.max(0, Number(e.target.value)),
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums"
+                  className="fin-input text-xs font-bold"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                   Khoản vay khác đang trả / tháng
                 </label>
                 <input
@@ -1034,11 +1034,11 @@ export const LoanCalculatorView: React.FC = () => {
                       otherMonthlyDebtPaymentsVnd: Math.max(0, Number(e.target.value)),
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums"
+                  className="fin-input text-xs font-bold"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                   Nghĩa vụ định kỳ khác / tháng
                 </label>
                 <input
@@ -1052,7 +1052,7 @@ export const LoanCalculatorView: React.FC = () => {
                       otherPeriodicObligationsVnd: Math.max(0, Number(e.target.value)),
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums"
+                  className="fin-input text-xs font-bold"
                 />
               </div>
             </div>
@@ -1063,7 +1063,7 @@ export const LoanCalculatorView: React.FC = () => {
         <div className="lg:col-span-7 space-y-4">
           {/* Validation Errors */}
           {!result.valid && (
-            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs space-y-1">
+            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-[#DC2626] dark:text-[#F87171] text-xs space-y-1">
               <div className="font-bold flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 Thông số khoản vay chưa hợp lệ:
@@ -1078,10 +1078,10 @@ export const LoanCalculatorView: React.FC = () => {
 
           {/* Warnings (e.g. Flat Rate disclosure) */}
           {result.valid && result.warnings.length > 0 && (
-            <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-xs space-y-1">
+            <div className="p-3.5 rounded-2xl fin-badge-gold text-xs space-y-1">
               {result.warnings.map((w, i) => (
                 <div key={i} className="flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{w}</span>
                 </div>
               ))}
@@ -1091,15 +1091,15 @@ export const LoanCalculatorView: React.FC = () => {
           {/* Top Hero Summary KPIs + Export Actions */}
           {result.valid && (
             <>
-              <div className="rounded-3xl bg-gradient-to-br from-[#0B132B] via-[#13224A] to-[#1D3570] text-white p-5 sm:p-6 shadow-xl shadow-slate-900/15 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="fin-result-hero p-5 sm:p-6 space-y-5">
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <span className="text-[11px] uppercase tracking-wider font-bold text-blue-300">
+                    <span className="text-[11px] uppercase tracking-wider font-bold text-[#FFC62F]">
                       Kết quả ước tính khoản vay ({result.totalPeriods} kỳ thanh toán)
                     </span>
-                    <div className="text-2xl sm:text-3xl font-extrabold tabular-nums mt-0.5">
+                    <div className="text-2xl sm:text-3xl font-extrabold tabular-nums mt-1 text-white">
                       {formatVnd(result.firstPeriodPaymentVnd)}
-                      <span className="text-xs font-medium text-slate-300 ml-2">kỳ đầu tiên</span>
+                      <span className="text-xs font-medium text-white/80 ml-2">kỳ đầu tiên</span>
                     </div>
                   </div>
 
@@ -1109,7 +1109,7 @@ export const LoanCalculatorView: React.FC = () => {
                       type="button"
                       disabled={isExportingPdf}
                       onClick={handleExportPdf}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       <span>{isExportingPdf ? 'Đang xuất...' : 'PDF'}</span>
@@ -1117,7 +1117,7 @@ export const LoanCalculatorView: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleExportExcel}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/90 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer"
+                      className="fin-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 !min-h-0 text-xs cursor-pointer"
                     >
                       <FileSpreadsheet className="w-3.5 h-3.5" />
                       <span>Excel</span>
@@ -1125,7 +1125,7 @@ export const LoanCalculatorView: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleExportCsv}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>CSV</span>
@@ -1134,62 +1134,62 @@ export const LoanCalculatorView: React.FC = () => {
                 </div>
 
                 {exportMessage && (
-                  <div className="text-xs bg-white/15 border border-white/20 rounded-xl px-3 py-1.5 text-emerald-200 flex items-center gap-1.5">
+                  <div className="relative z-10 text-xs bg-black/20 border border-[#FFC62F]/40 rounded-xl px-3.5 py-2 text-[#FFC62F] flex items-center gap-1.5 font-medium">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>{exportMessage}</span>
                   </div>
                 )}
 
                 {/* 10 Overview KPI Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
-                  <div className="p-2.5 rounded-xl bg-white/10 border border-white/10">
-                    <div className="text-[10px] text-slate-300">Số tiền vay</div>
+                <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
+                  <div className="p-3 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
+                    <div className="text-[10px] text-white/75">Số tiền vay</div>
                     <div className="font-bold text-white mt-0.5 tabular-nums">
                       {formatCompactVnd(result.principalVnd)}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white/10 border border-white/10">
-                    <div className="text-[10px] text-slate-300">Trung bình / kỳ</div>
+                  <div className="p-3 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
+                    <div className="text-[10px] text-white/75">Trung bình / kỳ</div>
                     <div className="font-bold text-white mt-0.5 tabular-nums">
                       {formatCompactVnd(result.averagePeriodPaymentVnd)}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white/10 border border-white/10">
-                    <div className="text-[10px] text-slate-300">
+                  <div className="p-3 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
+                    <div className="text-[10px] text-white/75">
                       Cao nhất (Kỳ {result.maxPaymentPeriodNumber})
                     </div>
-                    <div className="font-bold text-amber-300 mt-0.5 tabular-nums">
+                    <div className="font-bold text-[#FFC62F] mt-0.5 tabular-nums">
                       {formatCompactVnd(result.maxPeriodPaymentVnd)}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white/10 border border-white/10">
-                    <div className="text-[10px] text-slate-300">Tổng tiền lãi</div>
-                    <div className="font-bold text-amber-300 mt-0.5 tabular-nums">
+                  <div className="p-3 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
+                    <div className="text-[10px] text-white/75">Tổng tiền lãi</div>
+                    <div className="font-bold text-[#FFC62F] mt-0.5 tabular-nums">
                       {formatCompactVnd(result.totalInterestPaidVnd)}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white/10 border border-white/10">
-                    <div className="text-[10px] text-slate-300">Tổng thanh toán</div>
-                    <div className="font-bold text-emerald-300 mt-0.5 tabular-nums">
+                  <div className="p-3 rounded-xl bg-white/12 border border-[#FFC62F]/35 backdrop-blur-xs col-span-2 sm:col-span-1">
+                    <div className="text-[10px] text-white/80">Tổng thanh toán</div>
+                    <div className="font-extrabold text-white mt-0.5 tabular-nums">
                       {formatCompactVnd(result.totalAmountPayableVnd)}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 pt-1 border-t border-white/10 tabular-nums">
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/80 pt-2.5 border-t border-white/15 tabular-nums">
                   <span>Tổng gốc: <strong className="text-white">{formatVnd(result.totalPrincipalPaidVnd)}</strong></span>
                   <span>Tổng phí: <strong className="text-white">{formatVnd(result.totalFeesVnd)}</strong></span>
                   <span>Đáo hạn: <strong className="text-white">{formatViDate(result.finalPaymentDate)}</strong></span>
                   {result.effectiveAprXirrPercent !== null && (
                     <span>
                       LS thực (XIRR):{' '}
-                      <strong className="text-emerald-300">{result.effectiveAprXirrPercent}%/năm</strong>
+                      <strong className="text-[#FFC62F]">{result.effectiveAprXirrPercent}%/năm</strong>
                     </span>
                   )}
                   {result.flatToDecliningEquivalentRatePercent !== null && (
                     <span>
                       Quy đổi dư nợ giảm dần:{' '}
-                      <strong className="text-amber-300">
+                      <strong className="text-[#FFC62F]">
                         ~{result.flatToDecliningEquivalentRatePercent}%/năm
                       </strong>
                     </span>
@@ -1198,8 +1198,8 @@ export const LoanCalculatorView: React.FC = () => {
               </div>
 
               {/* Analysis Tabs */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
-                <div className="flex items-center gap-1 p-2 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
+              <div className="fin-card overflow-hidden">
+                <div className="fin-subtab-bar flex items-center gap-1 p-2 overflow-x-auto">
                   {(
                     [
                       { id: 'charts', label: 'Biểu đồ', icon: BarChart3 },
@@ -1215,10 +1215,10 @@ export const LoanCalculatorView: React.FC = () => {
                         key={t.id}
                         type="button"
                         onClick={() => setActiveTab(t.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 text-xs font-bold whitespace-nowrap cursor-pointer ${
                           activeTab === t.id
-                            ? 'bg-white dark:bg-slate-900 text-[#2563EB] dark:text-blue-400 shadow-xs border border-slate-200/80 dark:border-slate-700'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                            ? 'fin-subtab-btn-active'
+                            : 'fin-subtab-btn'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -1235,15 +1235,15 @@ export const LoanCalculatorView: React.FC = () => {
                   {/* TAB 2: AMORTIZATION SCHEDULE */}
                   {activeTab === 'schedule' && (
                     <div className="space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-bold">
+                      <div className="flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="inline-flex rounded-xl bg-[var(--fin-surface-alt)] border border-[var(--fin-border)] p-1 text-xs font-bold">
                           <button
                             type="button"
                             onClick={() => setScheduleMode('periodic')}
                             className={`px-3 py-1.5 rounded-lg cursor-pointer transition ${
                               scheduleMode === 'periodic'
-                                ? 'bg-white dark:bg-slate-900 text-[#2563EB] shadow-2xs'
-                                : 'text-slate-600 dark:text-slate-400'
+                                ? 'bg-[#006B68] text-white shadow-xs'
+                                : 'fin-muted hover:text-[var(--fin-primary)]'
                             }`}
                           >
                             Theo từng kỳ ({result.schedule.length})
@@ -1253,8 +1253,8 @@ export const LoanCalculatorView: React.FC = () => {
                             onClick={() => setScheduleMode('annual')}
                             className={`px-3 py-1.5 rounded-lg cursor-pointer transition ${
                               scheduleMode === 'annual'
-                                ? 'bg-white dark:bg-slate-900 text-[#2563EB] shadow-2xs'
-                                : 'text-slate-600 dark:text-slate-400'
+                                ? 'bg-[#006B68] text-white shadow-xs'
+                                : 'fin-muted hover:text-[var(--fin-primary)]'
                             }`}
                           >
                             Tổng hợp theo năm ({result.annualSummary.length})
@@ -1271,9 +1271,9 @@ export const LoanCalculatorView: React.FC = () => {
                                 setSchedulePage(1);
                               }}
                               aria-label="Lọc từ ngày"
-                              className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                              className="fin-input-sm text-xs"
                             />
-                            <span className="text-slate-400">→</span>
+                            <span className="fin-muted">→</span>
                             <input
                               type="date"
                               value={filterToDate}
@@ -1282,7 +1282,7 @@ export const LoanCalculatorView: React.FC = () => {
                                 setSchedulePage(1);
                               }}
                               aria-label="Lọc đến ngày"
-                              className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                              className="fin-input-sm text-xs"
                             />
                             {(filterFromDate || filterToDate) && (
                               <button
@@ -1291,7 +1291,7 @@ export const LoanCalculatorView: React.FC = () => {
                                   setFilterFromDate('');
                                   setFilterToDate('');
                                 }}
-                                className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
+                                className="fin-primary-text font-semibold hover:underline cursor-pointer"
                               >
                                 Xóa lọc
                               </button>
@@ -1300,55 +1300,52 @@ export const LoanCalculatorView: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                      <div className="fin-table-wrap">
                         {scheduleMode === 'periodic' ? (
-                          <table className="w-full text-xs text-right border-collapse min-w-[740px]">
+                          <table className="fin-table text-xs text-right min-w-[740px]">
                             <thead>
-                              <tr className="bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
-                                <th className="py-2.5 px-2.5 text-center">Kỳ</th>
-                                <th className="py-2.5 px-2.5 text-left">Ngày TT</th>
-                                <th className="py-2.5 px-2.5">Dư nợ đầu kỳ</th>
-                                <th className="py-2.5 px-2.5">Tiền gốc</th>
-                                <th className="py-2.5 px-2.5">Tiền lãi</th>
-                                <th className="py-2.5 px-2.5">Phí</th>
-                                <th className="py-2.5 px-2.5">Tổng thanh toán</th>
-                                <th className="py-2.5 px-2.5">Dư nợ cuối kỳ</th>
+                              <tr className="font-bold">
+                                <th className="py-3 px-2.5 text-center">Kỳ</th>
+                                <th className="py-3 px-2.5 text-left">Ngày TT</th>
+                                <th className="py-3 px-2.5">Dư nợ đầu kỳ</th>
+                                <th className="py-3 px-2.5">Tiền gốc</th>
+                                <th className="py-3 px-2.5">Tiền lãi</th>
+                                <th className="py-3 px-2.5">Phí</th>
+                                <th className="py-3 px-2.5">Tổng thanh toán</th>
+                                <th className="py-3 px-2.5">Dư nợ cuối kỳ</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+                            <tbody>
                               {visibleScheduleRows.map((row) => (
-                                <tr
-                                  key={row.period}
-                                  className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40"
-                                >
-                                  <td className="py-2 px-2.5 text-center font-bold text-slate-600 dark:text-slate-300">
+                                <tr key={row.period}>
+                                  <td className="py-2.5 px-2.5 text-center font-bold fin-text">
                                     {row.period}
                                     {row.isGracePeriod && (
-                                      <span className="ml-1 text-[9px] px-1 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                                      <span className="ml-1 text-[9px] px-1.5 py-0.5 rounded fin-badge-gold">
                                         ÂH
                                       </span>
                                     )}
                                   </td>
-                                  <td className="py-2 px-2.5 text-left text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                                    <div>{formatViDate(row.paymentDate)}</div>
-                                    <div className="text-[10px] text-slate-400">
+                                  <td className="py-2.5 px-2.5 text-left fin-muted whitespace-nowrap">
+                                    <div className="fin-text font-medium">{formatViDate(row.paymentDate)}</div>
+                                    <div className="text-[10px] fin-muted">
                                       {row.annualRatePercent}% • {row.daysInPeriod}d
                                     </div>
                                   </td>
-                                  <td className="py-2 px-2.5">{formatVnd(row.openingBalanceVnd)}</td>
-                                  <td className="py-2 px-2.5 font-medium text-[#2563EB] dark:text-blue-400">
+                                  <td className="py-2.5 px-2.5 fin-text">{formatVnd(row.openingBalanceVnd)}</td>
+                                  <td className="py-2.5 px-2.5 font-semibold fin-primary-text">
                                     {formatVnd(row.principalPaidVnd)}
                                   </td>
-                                  <td className="py-2 px-2.5 text-amber-700 dark:text-amber-400">
+                                  <td className="py-2.5 px-2.5 font-medium fin-accent-text">
                                     {formatVnd(row.interestPaidVnd)}
                                   </td>
-                                  <td className="py-2 px-2.5 text-slate-500">
+                                  <td className="py-2.5 px-2.5 fin-muted">
                                     {formatVnd(row.feePaidVnd)}
                                   </td>
-                                  <td className="py-2 px-2.5 font-bold text-[#0B132B] dark:text-white">
+                                  <td className="py-2.5 px-2.5 font-bold fin-text">
                                     {formatVnd(row.totalPaymentVnd)}
                                   </td>
-                                  <td className="py-2 px-2.5 font-medium text-emerald-700 dark:text-emerald-400">
+                                  <td className="py-2.5 px-2.5 font-semibold text-[#0D9488] dark:text-[#14B8A6]">
                                     {formatVnd(row.endingBalanceVnd)}
                                   </td>
                                 </tr>
@@ -1356,36 +1353,36 @@ export const LoanCalculatorView: React.FC = () => {
                             </tbody>
                           </table>
                         ) : (
-                          <table className="w-full text-xs text-right border-collapse min-w-[680px]">
+                          <table className="fin-table text-xs text-right min-w-[680px]">
                             <thead>
-                              <tr className="bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
-                                <th className="py-2.5 px-3 text-center">Năm</th>
-                                <th className="py-2.5 px-3 text-center">Số kỳ</th>
-                                <th className="py-2.5 px-3">Dư nợ đầu năm</th>
-                                <th className="py-2.5 px-3">Tiền gốc</th>
-                                <th className="py-2.5 px-3">Tiền lãi</th>
-                                <th className="py-2.5 px-3">Phí</th>
-                                <th className="py-2.5 px-3">Tổng thanh toán</th>
-                                <th className="py-2.5 px-3">Dư nợ cuối năm</th>
+                              <tr className="font-bold">
+                                <th className="py-3 px-3 text-center">Năm</th>
+                                <th className="py-3 px-3 text-center">Số kỳ</th>
+                                <th className="py-3 px-3">Dư nợ đầu năm</th>
+                                <th className="py-3 px-3">Tiền gốc</th>
+                                <th className="py-3 px-3">Tiền lãi</th>
+                                <th className="py-3 px-3">Phí</th>
+                                <th className="py-3 px-3">Tổng thanh toán</th>
+                                <th className="py-3 px-3">Dư nợ cuối năm</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+                            <tbody>
                               {result.annualSummary.map((a) => (
-                                <tr key={a.year} className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40">
-                                  <td className="py-2 px-3 text-center font-bold">{a.year}</td>
-                                  <td className="py-2 px-3 text-center text-slate-500">{a.periodsCount}</td>
-                                  <td className="py-2 px-3">{formatVnd(a.openingBalanceVnd)}</td>
-                                  <td className="py-2 px-3 font-medium text-[#2563EB] dark:text-blue-400">
+                                <tr key={a.year}>
+                                  <td className="py-2.5 px-3 text-center font-bold fin-text">{a.year}</td>
+                                  <td className="py-2.5 px-3 text-center fin-muted">{a.periodsCount}</td>
+                                  <td className="py-2.5 px-3 fin-text">{formatVnd(a.openingBalanceVnd)}</td>
+                                  <td className="py-2.5 px-3 font-semibold fin-primary-text">
                                     {formatVnd(a.principalPaidVnd)}
                                   </td>
-                                  <td className="py-2 px-3 text-amber-700 dark:text-amber-400">
+                                  <td className="py-2.5 px-3 font-medium fin-accent-text">
                                     {formatVnd(a.interestPaidVnd)}
                                   </td>
-                                  <td className="py-2 px-3 text-slate-500">{formatVnd(a.feePaidVnd)}</td>
-                                  <td className="py-2 px-3 font-bold text-[#0B132B] dark:text-white">
+                                  <td className="py-2.5 px-3 fin-muted">{formatVnd(a.feePaidVnd)}</td>
+                                  <td className="py-2.5 px-3 font-bold fin-text">
                                     {formatVnd(a.totalPaymentVnd)}
                                   </td>
-                                  <td className="py-2 px-3 font-medium text-emerald-700 dark:text-emerald-400">
+                                  <td className="py-2.5 px-3 font-semibold text-[#0D9488] dark:text-[#14B8A6]">
                                     {formatVnd(a.endingBalanceVnd)}
                                   </td>
                                 </tr>
@@ -1397,14 +1394,14 @@ export const LoanCalculatorView: React.FC = () => {
 
                       {scheduleMode === 'periodic' && filteredSchedule.length > rowsPerPage && (
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <div className="text-slate-500 dark:text-slate-400">
+                          <div className="fin-muted tabular-nums">
                             Hiển thị {visibleScheduleRows.length} / {filteredSchedule.length} kỳ
                           </div>
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => setShowAllScheduleRows((v) => !v)}
-                              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                              className="fin-btn-outline !min-h-[34px] px-3 py-1 text-xs cursor-pointer"
                             >
                               {showAllScheduleRows ? 'Phân trang gọn' : 'Xem toàn bộ lịch'}
                             </button>
@@ -1414,18 +1411,18 @@ export const LoanCalculatorView: React.FC = () => {
                                   type="button"
                                   disabled={safeSchedulePage <= 1}
                                   onClick={() => setSchedulePage((p) => Math.max(1, p - 1))}
-                                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40 cursor-pointer"
+                                  className="fin-btn-outline !min-h-[34px] px-2.5 py-1 text-xs disabled:opacity-40 cursor-pointer"
                                 >
                                   Trước
                                 </button>
-                                <span className="font-bold tabular-nums">
+                                <span className="font-bold fin-text tabular-nums">
                                   {safeSchedulePage} / {totalSchedulePages}
                                 </span>
                                 <button
                                   type="button"
                                   disabled={safeSchedulePage >= totalSchedulePages}
                                   onClick={() => setSchedulePage((p) => Math.min(totalSchedulePages, p + 1))}
-                                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40 cursor-pointer"
+                                  className="fin-btn-outline !min-h-[34px] px-2.5 py-1 text-xs disabled:opacity-40 cursor-pointer"
                                 >
                                   Sau
                                 </button>
@@ -1440,25 +1437,25 @@ export const LoanCalculatorView: React.FC = () => {
                   {/* TAB 3: DSR AFFORDABILITY & STRESS TEST */}
                   {activeTab === 'dsr_stress' && (
                     <div className="space-y-5">
-                      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 space-y-3">
+                      <div className="fin-subcard p-4 space-y-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <h4 className="text-sm font-bold text-[#0B132B] dark:text-white">
+                            <h4 className="text-sm font-bold fin-text">
                               Đánh giá khả năng chi trả — Debt Service Ratio (DSR)
                             </h4>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <p className="text-[11px] fin-muted">
                               Chỉ mang tính tham khảo cá nhân, không phải phê duyệt tín dụng của ngân hàng.
                             </p>
                           </div>
                           {affordabilityResult.dsrPeakPercent !== null && (
-                            <span className="text-lg font-extrabold text-[#0B132B] dark:text-white tabular-nums">
+                            <span className="text-lg font-extrabold fin-primary-text tabular-nums">
                               DSR đỉnh: {formatPercent(affordabilityResult.dsrPeakPercent)}
                             </span>
                           )}
                         </div>
 
                         {affordabilityResult.dsrPeakPercent !== null && (
-                          <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                          <div className="w-full h-3 rounded-full bg-[var(--fin-border)] overflow-hidden">
                             <div
                               className={`h-full transition-all ${dsrColorClass}`}
                               style={{ width: `${Math.min(100, affordabilityResult.dsrPeakPercent)}%` }}
@@ -1467,30 +1464,30 @@ export const LoanCalculatorView: React.FC = () => {
                         )}
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
-                            <div className="text-slate-500">Nghĩa vụ nợ TB / tháng</div>
-                            <div className="font-bold text-sm text-[#0B132B] dark:text-white mt-0.5 tabular-nums">
+                          <div className="p-3 rounded-xl bg-[var(--fin-surface)] border border-[var(--fin-border)]">
+                            <div className="fin-muted">Nghĩa vụ nợ TB / tháng</div>
+                            <div className="font-bold text-sm fin-text mt-0.5 tabular-nums">
                               {formatVnd(affordabilityResult.totalMonthlyDebtServiceVnd)}
                             </div>
                             {affordabilityResult.dsrAveragePercent !== null && (
-                              <div className="text-[11px] text-slate-400">
+                              <div className="text-[11px] fin-muted tabular-nums">
                                 DSR TB: {formatPercent(affordabilityResult.dsrAveragePercent)}
                               </div>
                             )}
                           </div>
-                          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
-                            <div className="text-slate-500">Nghĩa vụ nợ đỉnh / tháng</div>
-                            <div className="font-bold text-sm text-amber-600 dark:text-amber-400 mt-0.5 tabular-nums">
+                          <div className="p-3 rounded-xl bg-[var(--fin-surface)] border border-[var(--fin-border)]">
+                            <div className="fin-muted">Nghĩa vụ nợ đỉnh / tháng</div>
+                            <div className="font-bold text-sm fin-accent-text mt-0.5 tabular-nums">
                               {formatVnd(affordabilityResult.peakMonthlyDebtServiceVnd)}
                             </div>
                           </div>
-                          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
-                            <div className="text-slate-500">Còn lại sau nợ đỉnh & sinh hoạt</div>
+                          <div className="p-3 rounded-xl bg-[var(--fin-surface)] border border-[var(--fin-border)]">
+                            <div className="fin-muted">Còn lại sau nợ đỉnh & sinh hoạt</div>
                             <div
                               className={`font-bold text-sm mt-0.5 tabular-nums ${
                                 affordabilityResult.remainingDisposablePeakVnd < 0
-                                  ? 'text-rose-600 dark:text-rose-400'
-                                  : 'text-emerald-600 dark:text-emerald-400'
+                                  ? 'text-[#DC2626] dark:text-[#F87171]'
+                                  : 'text-[#0D9488] dark:text-[#14B8A6]'
                               }`}
                             >
                               {formatVnd(affordabilityResult.remainingDisposablePeakVnd)}
@@ -1498,25 +1495,25 @@ export const LoanCalculatorView: React.FC = () => {
                           </div>
                         </div>
 
-                        <p className="text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">
+                        <p className="text-xs fin-text bg-[var(--fin-surface)] p-3 rounded-xl border border-[var(--fin-border)]">
                           {affordabilityResult.assessmentNote}
                         </p>
                       </div>
 
                       <div className="space-y-2.5">
                         <div>
-                          <h4 className="text-sm font-bold text-[#0B132B] dark:text-white">
+                          <h4 className="text-sm font-bold fin-text">
                             Kiểm tra sức chịu đựng (Stress Test — 6 kịch bản giả định)
                           </h4>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[11px] fin-muted">
                             Mô phỏng độ nhạy khi lãi suất tăng (+1%, +2%, +3%) hoặc thu nhập giảm (-10%, -20%). Không phải dự báo thị trường.
                           </p>
                         </div>
 
-                        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                          <table className="w-full text-xs text-right border-collapse min-w-[600px]">
+                        <div className="fin-table-wrap">
+                          <table className="fin-table text-xs text-right min-w-[600px]">
                             <thead>
-                              <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
+                              <tr className="font-bold">
                                 <th className="py-2.5 px-3 text-left">Kịch bản kiểm tra</th>
                                 <th className="py-2.5 px-3">Trả TB/tháng</th>
                                 <th className="py-2.5 px-3">Chênh lệch/tháng</th>
@@ -1524,18 +1521,18 @@ export const LoanCalculatorView: React.FC = () => {
                                 <th className="py-2.5 px-3">DSR đỉnh</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
+                            <tbody>
                               {stressRows.map((sc) => (
-                                <tr key={sc.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                  <td className="py-2.5 px-3 text-left font-semibold text-[#0B132B] dark:text-white">
+                                <tr key={sc.id}>
+                                  <td className="py-2.5 px-3 text-left font-semibold fin-text">
                                     {sc.label}
                                   </td>
-                                  <td className="py-2.5 px-3">{formatVnd(sc.averageMonthlyPaymentVnd)}</td>
+                                  <td className="py-2.5 px-3 fin-text">{formatVnd(sc.averageMonthlyPaymentVnd)}</td>
                                   <td
                                     className={`py-2.5 px-3 font-semibold ${
                                       sc.paymentDiffMonthlyVnd > 0
-                                        ? 'text-rose-600 dark:text-rose-400'
-                                        : 'text-slate-500'
+                                        ? 'text-[#DC2626] dark:text-[#F87171]'
+                                        : 'fin-muted'
                                     }`}
                                   >
                                     {sc.paymentDiffMonthlyVnd > 0 ? '+' : ''}
@@ -1544,8 +1541,8 @@ export const LoanCalculatorView: React.FC = () => {
                                   <td
                                     className={`py-2.5 px-3 font-semibold ${
                                       sc.interestDiffVnd > 0
-                                        ? 'text-amber-700 dark:text-amber-400'
-                                        : 'text-slate-500'
+                                        ? 'fin-accent-text'
+                                        : 'fin-muted'
                                     }`}
                                   >
                                     {sc.interestDiffVnd > 0 ? '+' : ''}
@@ -1554,10 +1551,10 @@ export const LoanCalculatorView: React.FC = () => {
                                   <td
                                     className={`py-2.5 px-3 font-bold ${
                                       (sc.dsrPeakPercent || 0) > 65
-                                        ? 'text-rose-600 dark:text-rose-400'
+                                        ? 'text-[#DC2626] dark:text-[#F87171]'
                                         : (sc.dsrPeakPercent || 0) > 50
-                                        ? 'text-amber-600 dark:text-amber-400'
-                                        : 'text-emerald-600 dark:text-emerald-400'
+                                        ? 'text-[#D97706] dark:text-[#F59E0B]'
+                                        : 'text-[#0D9488] dark:text-[#14B8A6]'
                                     }`}
                                   >
                                     {sc.dsrPeakPercent !== null ? formatPercent(sc.dsrPeakPercent) : '—'}
@@ -1574,9 +1571,9 @@ export const LoanCalculatorView: React.FC = () => {
                   {/* TAB 4: EARLY PREPAYMENT SIMULATOR */}
                   {activeTab === 'prepayment' && (
                     <div className="space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70">
+                      <div className="fin-subcard grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4">
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                             Hình thức trả trước
                           </label>
                           <select
@@ -1587,14 +1584,14 @@ export const LoanCalculatorView: React.FC = () => {
                                 prepaymentType: e.target.value as 'partial' | 'full',
                               }))
                             }
-                            className="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+                            className="fin-select-sm w-full text-xs font-semibold"
                           >
                             <option value="partial">Trả trước một phần gốc</option>
                             <option value="full">Tất toán toàn bộ dư nợ</option>
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                             Tại kỳ thứ (1 – {result.totalPeriods})
                           </label>
                           <input
@@ -1608,11 +1605,11 @@ export const LoanCalculatorView: React.FC = () => {
                                 atPeriod: Math.max(1, Math.floor(Number(e.target.value))),
                               }))
                             }
-                            className="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums"
+                            className="fin-input-sm w-full text-xs font-bold"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                             Số tiền trả thêm gốc (VNĐ)
                           </label>
                           <input
@@ -1627,14 +1624,14 @@ export const LoanCalculatorView: React.FC = () => {
                                 prepaymentAmountVnd: Math.max(0, Number(e.target.value)),
                               }))
                             }
-                            className="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums disabled:opacity-50"
+                            className="fin-input-sm w-full text-xs font-bold disabled:opacity-50"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          <label className="block text-[11px] font-semibold fin-muted mb-1.5">
                             Phí trả trước hạn
                           </label>
-                          <div className="flex gap-1">
+                          <div className="flex gap-1.5">
                             <input
                               type="number"
                               min={0}
@@ -1646,7 +1643,7 @@ export const LoanCalculatorView: React.FC = () => {
                                   feeValue: Math.max(0, Number(e.target.value)),
                                 }))
                               }
-                              className="w-full px-2 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums"
+                              className="fin-input-sm w-full text-xs font-bold"
                             />
                             <select
                               value={prepayment.feeType}
@@ -1656,7 +1653,7 @@ export const LoanCalculatorView: React.FC = () => {
                                   feeType: e.target.value as 'percent' | 'fixed_vnd',
                                 }))
                               }
-                              className="px-2 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold"
+                              className="fin-select-sm text-[11px] font-semibold shrink-0"
                             >
                               <option value="percent">%</option>
                               <option value="fixed_vnd">VNĐ</option>
@@ -1666,7 +1663,7 @@ export const LoanCalculatorView: React.FC = () => {
                       </div>
 
                       {!activePrepay.valid ? (
-                        <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs">
+                        <div className="p-4 rounded-xl fin-badge-gold text-xs">
                           {activePrepay.error}
                         </div>
                       ) : (
@@ -1688,65 +1685,65 @@ export const LoanCalculatorView: React.FC = () => {
                               <div
                                 key={opt.key}
                                 onClick={() => setPrepayment((p) => ({ ...p, strategy: opt.key }))}
-                                className={`p-4 rounded-2xl border transition cursor-pointer space-y-2.5 ${
+                                className={`p-4 cursor-pointer space-y-2.5 ${
                                   prepayment.strategy === opt.key
-                                    ? 'bg-blue-50/70 dark:bg-blue-950/40 border-[#2563EB] shadow-sm'
-                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-blue-300'
+                                    ? 'fin-choice-active'
+                                    : 'fin-choice'
                                 }`}
                               >
-                                <div className="text-xs font-extrabold text-[#0B132B] dark:text-white">
+                                <div className="text-xs font-extrabold fin-text">
                                   {opt.title}
                                 </div>
                                 <div className="space-y-1.5 text-xs tabular-nums">
                                   <div className="flex justify-between">
-                                    <span className="text-slate-500">Tiền lãi tiết kiệm được:</span>
-                                    <strong className="text-emerald-600 dark:text-emerald-400">
+                                    <span className="fin-muted">Tiền lãi tiết kiệm được:</span>
+                                    <strong className="text-[#0D9488] dark:text-[#14B8A6]">
                                       {formatVnd(opt.data.interestSavedVnd)}
                                     </strong>
                                   </div>
                                   <div className="flex justify-between">
-                                    <span className="text-slate-500">Phí trả trước hạn:</span>
-                                    <strong className="text-rose-600 dark:text-rose-400">
+                                    <span className="fin-muted">Phí trả trước hạn:</span>
+                                    <strong className="text-[#DC2626] dark:text-[#F87171]">
                                       {formatVnd(opt.data.prepaymentFeeVnd)}
                                     </strong>
                                   </div>
-                                  <div className="flex justify-between border-t border-slate-200/70 dark:border-slate-700/70 pt-1.5">
-                                    <span className="font-semibold text-slate-700 dark:text-slate-200">
+                                  <div className="flex justify-between border-t border-[var(--fin-border)] pt-1.5">
+                                    <span className="font-semibold fin-text">
                                       Tiết kiệm ròng sau phí:
                                     </span>
                                     <strong
                                       className={
                                         opt.data.netSavingsAfterFeeVnd >= 0
-                                          ? 'text-emerald-700 dark:text-emerald-300'
-                                          : 'text-rose-600'
+                                          ? 'fin-primary-text'
+                                          : 'text-[#DC2626] dark:text-[#F87171]'
                                       }
                                     >
                                       {formatVnd(opt.data.netSavingsAfterFeeVnd)}
                                     </strong>
                                   </div>
                                   <div className="flex justify-between">
-                                    <span className="text-slate-500">Thời gian rút ngắn:</span>
-                                    <strong>
+                                    <span className="fin-muted">Thời gian rút ngắn:</span>
+                                    <strong className="fin-text">
                                       {opt.data.monthsShortened > 0
                                         ? `${opt.data.monthsShortened} tháng (${opt.data.periodsShortened} kỳ)`
                                         : '0 tháng (giữ nguyên kỳ)'}
                                     </strong>
                                   </div>
                                   <div className="flex justify-between">
-                                    <span className="text-slate-500">Kỳ kế tiếp phải trả:</span>
-                                    <strong>{formatVnd(opt.data.newNextPeriodPaymentVnd)}</strong>
+                                    <span className="fin-muted">Kỳ kế tiếp phải trả:</span>
+                                    <strong className="fin-text">{formatVnd(opt.data.newNextPeriodPaymentVnd)}</strong>
                                   </div>
                                 </div>
                               </div>
                             ))}
                           </div>
 
-                          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs flex flex-wrap items-center justify-between gap-2 tabular-nums">
-                            <span>
+                          <div className="fin-subcard p-3.5 text-xs flex flex-wrap items-center justify-between gap-2 tabular-nums">
+                            <span className="fin-muted">
                               Tổng cần thanh toán ngày{' '}
-                              <strong>{formatViDate(activePrepay.prepaymentDate)}</strong> (Kỳ định kỳ + Trả trước gốc + Phí):
+                              <strong className="fin-text">{formatViDate(activePrepay.prepaymentDate)}</strong> (Kỳ định kỳ + Trả trước gốc + Phí):
                             </span>
-                            <strong className="text-base text-[#0B132B] dark:text-white">
+                            <strong className="text-base fin-primary-text">
                               {formatVnd(activePrepay.totalPayableOnPrepaymentDateVnd)}
                             </strong>
                           </div>
@@ -1757,61 +1754,61 @@ export const LoanCalculatorView: React.FC = () => {
 
                   {/* TAB 5: METHODOLOGY & LEGAL REFERENCES */}
                   {activeTab === 'methodology' && (
-                    <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
-                        <h4 className="font-bold text-sm text-[#0B132B] dark:text-white flex items-center gap-1.5">
-                          <Calculator className="w-4 h-4 text-[#2563EB]" />
+                    <div className="space-y-4 text-xs fin-text leading-relaxed">
+                      <div className="fin-subcard p-4 space-y-2">
+                        <h4 className="font-bold text-sm fin-text flex items-center gap-1.5">
+                          <Calculator className="w-4 h-4 text-[var(--fin-primary)]" />
                           Công thức tính toán áp dụng
                         </h4>
-                        <ul className="list-disc pl-5 space-y-1.5">
+                        <ul className="list-disc pl-5 space-y-1.5 fin-muted">
                           <li>
-                            <strong>Tính lãi ngày thực tế (Thông tư 14/2017/TT-NHNN):</strong>{' '}
+                            <strong className="fin-text">Tính lãi ngày thực tế (Thông tư 14/2017/TT-NHNN):</strong>{' '}
                             <code>Lãi kỳ = Dư nợ gốc thực tế × Lãi suất năm × Số ngày duy trì dư nợ / 365</code>.
                           </li>
                           <li>
-                            <strong>Trả gốc đều, dư nợ giảm dần:</strong>{' '}
+                            <strong className="fin-text">Trả gốc đều, dư nợ giảm dần:</strong>{' '}
                             <code>Gốc kỳ = Số tiền vay / Số kỳ trả gốc</code>; kỳ cuối tự điều chỉnh sai số làm tròn để dư nợ cuối bằng 0 VNĐ.
                           </li>
                           <li>
-                            <strong>Trả góp đều (Niên kim PMT):</strong>{' '}
+                            <strong className="fin-text">Trả góp đều (Niên kim PMT):</strong>{' '}
                             <code>PMT = P × r × (1+r)^n / [(1+r)^n − 1]</code>, tự tính lại PMT trên dư nợ còn lại mỗi khi lãi suất chuyển giai đoạn (ưu đãi → thả nổi).
                           </li>
                           <li>
-                            <strong>Lãi trên dư nợ ban đầu (Flat Rate):</strong>{' '}
+                            <strong className="fin-text">Lãi trên dư nợ ban đầu (Flat Rate):</strong>{' '}
                             <code>Lãi kỳ = Số tiền vay ban đầu × Lãi suất năm × Tỷ lệ năm</code>, kèm tính toán lãi suất dư nợ giảm dần tương đương (IRR) để người dùng so sánh minh bạch.
                           </li>
                           <li>
-                            <strong>Debt Service Ratio (DSR):</strong>{' '}
+                            <strong className="fin-text">Debt Service Ratio (DSR):</strong>{' '}
                             <code>DSR = Tổng nghĩa vụ trả nợ định kỳ / Thu nhập ròng định kỳ × 100%</code>.
                           </li>
                         </ul>
                       </div>
 
-                      <div className="p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/25 border border-blue-200/80 dark:border-blue-800/50 space-y-2.5">
-                        <h4 className="font-bold text-sm text-[#0B132B] dark:text-white">
+                      <div className="p-4 rounded-2xl bg-[var(--fin-primary-soft)] border border-[var(--fin-border)] space-y-2.5">
+                        <h4 className="font-bold text-sm fin-text">
                           Văn bản pháp lý tham chiếu (Ngân hàng Nhà nước Việt Nam)
                         </h4>
                         <div className="space-y-2">
                           {BANKING_LEGAL_REFERENCES.map((ref) => (
                             <div
                               key={ref.code}
-                              className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800"
+                              className="p-3 rounded-xl bg-[var(--fin-surface)] border border-[var(--fin-border)]"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-1">
-                                <span className="font-bold text-[#0B132B] dark:text-white">
+                                <span className="font-bold fin-text">
                                   {ref.code}
                                 </span>
                                 <a
                                   href={ref.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:underline"
+                                  className="inline-flex items-center gap-1 text-[11px] font-bold fin-primary-text hover:underline"
                                 >
                                   <span>Văn bản gốc</span>
                                   <ExternalLink className="w-3 h-3" />
                                 </a>
                               </div>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                              <p className="text-[11px] fin-muted mt-1">
                                 Hiệu lực: {ref.effectiveDate} • {ref.summary}
                               </p>
                             </div>
@@ -1826,8 +1823,8 @@ export const LoanCalculatorView: React.FC = () => {
           )}
 
           {/* Mandatory Disclaimer */}
-          <div className="p-3.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
-            <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+          <div className="fin-disclaimer p-3.5 text-[11px] flex items-start gap-2">
+            <Info className="w-4 h-4 text-[var(--fin-accent-text)] shrink-0 mt-0.5" />
             <span>{MANDATORY_FINANCE_DISCLAIMER}</span>
           </div>
         </div>

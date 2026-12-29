@@ -75,61 +75,61 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
   return (
     <div className="space-y-5">
       {/* 1. Total Payment Composition Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/70 space-y-3">
+      <div className="fin-subcard p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-sm font-bold text-[#0B132B] dark:text-white">
+          <h4 className="text-sm font-bold fin-text">
             Cơ cấu tổng số tiền phải thanh toán
           </h4>
-          <span className="text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+          <span className="text-xs font-bold fin-primary-text tabular-nums">
             Tổng: {formatVnd(result.totalAmountPayableVnd)}
           </span>
         </div>
 
-        <div className="w-full h-4 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-700">
+        <div className="w-full h-4 rounded-full overflow-hidden flex bg-[var(--fin-border)]">
           <div
-            style={{ width: `${principalPct}%` }}
-            className="bg-[#2563EB] h-full transition-all"
+            style={{ width: `${principalPct}%`, backgroundColor: '#006B68' }}
+            className="h-full transition-all"
             title={`Tiền gốc: ${principalPct.toFixed(1)}%`}
           />
           <div
-            style={{ width: `${interestPct}%` }}
-            className="bg-amber-500 h-full transition-all"
+            style={{ width: `${interestPct}%`, backgroundColor: '#FFC62F' }}
+            className="h-full transition-all"
             title={`Tiền lãi: ${interestPct.toFixed(1)}%`}
           />
           {feesPct > 0 && (
             <div
-              style={{ width: `${feesPct}%` }}
-              className="bg-emerald-500 h-full transition-all"
+              style={{ width: `${feesPct}%`, backgroundColor: '#14B8A6' }}
+              className="h-full transition-all"
               title={`Phí: ${feesPct.toFixed(1)}%`}
             />
           )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-            <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--fin-surface)] border border-[var(--fin-border)]">
+            <span className="flex items-center gap-2 fin-muted">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#006B68]" />
               Tiền gốc ({principalPct.toFixed(1)}%)
             </span>
-            <strong className="text-[#0B132B] dark:text-white tabular-nums">
+            <strong className="fin-text tabular-nums">
               {formatCompactVnd(result.totalPrincipalPaidVnd)}
             </strong>
           </div>
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-            <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--fin-surface)] border border-[var(--fin-border)]">
+            <span className="flex items-center gap-2 fin-muted">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FFC62F]" />
               Tiền lãi ({interestPct.toFixed(1)}%)
             </span>
-            <strong className="text-amber-600 dark:text-amber-400 tabular-nums">
+            <strong className="fin-accent-text tabular-nums">
               {formatCompactVnd(result.totalInterestPaidVnd)}
             </strong>
           </div>
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-            <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--fin-surface)] border border-[var(--fin-border)]">
+            <span className="flex items-center gap-2 fin-muted">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#14B8A6]" />
               Tổng phí ({feesPct.toFixed(1)}%)
             </span>
-            <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <strong className="text-[#0D9488] dark:text-[#14B8A6] tabular-nums">
               {formatCompactVnd(result.totalFeesVnd)}
             </strong>
           </div>
@@ -137,19 +137,19 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
       </div>
 
       {/* 2. Stacked Principal + Interest Payment Chart */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+      <div className="fin-card p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h4 className="text-sm font-bold text-[#0B132B] dark:text-white">
+            <h4 className="text-sm font-bold fin-text">
               Biểu đồ thanh toán Gốc & Lãi {result.schedule.length <= 24 ? 'theo từng kỳ' : 'tổng hợp theo năm'}
             </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] fin-muted">
               Di chuột lên cột để xem chi tiết gốc, lãi và dư nợ còn lại
             </p>
           </div>
           {activeBar && (
-            <div className="text-[11px] bg-slate-900 text-white px-3 py-1.5 rounded-xl flex flex-wrap items-center gap-2.5 tabular-nums">
-              <span className="font-bold text-blue-300">{activeBar.fullLabel}</span>
+            <div className="text-[11px] bg-[#004B49] text-white px-3 py-1.5 rounded-xl border border-[#FFC62F]/40 flex flex-wrap items-center gap-2.5 tabular-nums shadow-sm">
+              <span className="font-bold text-[#FFC62F]">{activeBar.fullLabel}</span>
               <span>Gốc: {formatCompactVnd(activeBar.principal)}</span>
               <span>Lãi: {formatCompactVnd(activeBar.interest)}</span>
               <span>Tổng: {formatCompactVnd(activeBar.total)}</span>
@@ -173,15 +173,15 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
                     y1={y}
                     x2={chartW - padR}
                     y2={y}
-                    stroke="currentColor"
-                    className="text-slate-200 dark:text-slate-800"
+                    stroke="var(--fin-border)"
                     strokeDasharray="3 3"
                   />
                   <text
                     x={padL - 8}
                     y={y + 3.5}
                     textAnchor="end"
-                    className="fill-slate-400 text-[9px]"
+                    fill="var(--fin-text-muted)"
+                    className="text-[9px] tabular-nums"
                   >
                     {formatCompactVnd(maxBarTotal * tick)}
                   </text>
@@ -220,16 +220,16 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
                     y={yPrincipal}
                     width={barW}
                     height={Math.max(0, hPrincipal)}
-                    rx={1.5}
-                    className={hoveredIdx === idx ? 'fill-blue-700' : 'fill-[#2563EB]'}
+                    rx={2}
+                    fill={hoveredIdx === idx ? '#00524F' : '#006B68'}
                   />
                   <rect
                     x={x}
                     y={yInterest}
                     width={barW}
                     height={Math.max(0, hInterest)}
-                    rx={1.5}
-                    className={hoveredIdx === idx ? 'fill-amber-600' : 'fill-amber-400'}
+                    rx={2}
+                    fill={hoveredIdx === idx ? '#E5AE12' : '#FFC62F'}
                   />
                   {hFee > 0.5 && (
                     <rect
@@ -237,8 +237,8 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
                       y={yFee}
                       width={barW}
                       height={Math.max(0, hFee)}
-                      rx={1.5}
-                      className="fill-emerald-500"
+                      rx={2}
+                      fill="#14B8A6"
                     />
                   )}
                   {showLabel && (
@@ -246,7 +246,8 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
                       x={x + barW / 2}
                       y={chartH - 12}
                       textAnchor="middle"
-                      className="fill-slate-500 dark:fill-slate-400 text-[9px]"
+                      fill="var(--fin-text-muted)"
+                      className="text-[9px] tabular-nums"
                     >
                       {b.label}
                     </text>
@@ -259,12 +260,12 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
       </div>
 
       {/* 3. Remaining Balance Trajectory Curve */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h4 className="text-sm font-bold text-[#0B132B] dark:text-white">
+      <div className="fin-card p-4 sm:p-5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-bold fin-text">
             Lộ trình giảm dư nợ gốc còn lại
           </h4>
-          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="text-[11px] font-bold fin-primary-text tabular-nums">
             Đáo hạn: {result.finalPaymentDate} (Dư nợ cuối: 0 đ)
           </span>
         </div>
@@ -278,8 +279,8 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
           >
             <defs>
               <linearGradient id="loanBalanceGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#059669" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#059669" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#0F766E" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -292,11 +293,16 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
                     y1={y}
                     x2={chartW - padR}
                     y2={y}
-                    stroke="currentColor"
-                    className="text-slate-200 dark:text-slate-800"
+                    stroke="var(--fin-border)"
                     strokeDasharray="3 3"
                   />
-                  <text x={padL - 8} y={y + 3.5} textAnchor="end" className="fill-slate-400 text-[9px]">
+                  <text
+                    x={padL - 8}
+                    y={y + 3.5}
+                    textAnchor="end"
+                    fill="var(--fin-text-muted)"
+                    className="text-[9px] tabular-nums"
+                  >
                     {formatCompactVnd(maxBalance * tick)}
                   </text>
                 </g>
@@ -307,21 +313,22 @@ export const LoanCharts: React.FC<LoanChartsProps> = ({ result }) => {
             {balancePoints && (
               <polyline
                 fill="none"
-                stroke="#059669"
-                strokeWidth="2.5"
+                stroke="#0F766E"
+                strokeWidth="2.6"
                 strokeLinejoin="round"
                 points={balancePoints}
               />
             )}
 
-            <text x={padL} y={chartH - 12} textAnchor="start" className="fill-slate-400 text-[9px]">
+            <text x={padL} y={chartH - 12} textAnchor="start" fill="var(--fin-text-muted)" className="text-[9px]">
               Giải ngân
             </text>
             <text
               x={chartW - padR}
               y={chartH - 12}
               textAnchor="end"
-              className="fill-slate-400 text-[9px]"
+              fill="var(--fin-text-muted)"
+              className="text-[9px] tabular-nums"
             >
               Tất toán ({bars[bars.length - 1]?.label || ''})
             </text>

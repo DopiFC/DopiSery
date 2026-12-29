@@ -1,0 +1,550 @@
+/* ==========================================================================
+ * DopiSery Finance — BIDV-Inspired Banking Design System (.finance-theme)
+ * Scoped strictly to .finance-theme so office tools & other pages stay 100% untouched.
+ * ========================================================================== */
+
+.finance-theme {
+  /* Light Mode Tokens (Default) */
+  --fin-primary: #006B68;
+  --fin-primary-solid: #006B68;
+  --fin-primary-dark: #00524F;
+  --fin-banner-gradient: linear-gradient(135deg, #004B49 0%, #006B68 58%, #00827E 100%);
+  --fin-primary-soft: #E6F4F3;
+  --fin-accent: #FFC62F;
+  --fin-accent-text: #B88200;
+  --fin-accent-soft: #FFF8E1;
+  --fin-bg: #F3F7F6;
+  --fin-surface: #FFFFFF;
+  --fin-surface-alt: #F7FAF9;
+  --fin-border: #DCE7E5;
+  --fin-text: #0F2928;
+  --fin-text-muted: #526B69;
+  --fin-table-header: #E6F4F3;
+  --fin-table-header-text: #00524F;
+  --fin-positive: #0D9488;
+  --fin-warning: #D97706;
+  --fin-danger: #DC2626;
+  --fin-focus-ring: rgba(0, 107, 104, 0.14);
+  --fin-card-shadow: 0 2px 10px rgba(0, 60, 58, 0.04);
+  --fin-card-shadow-hover: 0 10px 26px -6px rgba(0, 75, 73, 0.14);
+
+  font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--fin-text);
+  background-color: var(--fin-bg);
+  /* Seamless edge-to-edge banking background within <main> without affecting other pages */
+  box-shadow: 0 0 0 100vmax var(--fin-bg);
+  clip-path: inset(0 -100vmax);
+}
+
+.dark .finance-theme {
+  /* Dark Mode Tokens */
+  --fin-primary: #14B8A6;
+  --fin-primary-solid: #008985;
+  --fin-primary-dark: #006B68;
+  --fin-banner-gradient: linear-gradient(135deg, #003836 0%, #005754 58%, #00706C 100%);
+  --fin-primary-soft: rgba(20, 184, 166, 0.14);
+  --fin-accent: #FFC62F;
+  --fin-accent-text: #FFD55A;
+  --fin-accent-soft: rgba(255, 198, 47, 0.13);
+  --fin-bg: #081313;
+  --fin-surface: #102020;
+  --fin-surface-alt: #162B2B;
+  --fin-border: #203A39;
+  --fin-text: #EDF6F5;
+  --fin-text-muted: #8FA8A6;
+  --fin-table-header: #162E2D;
+  --fin-table-header-text: #5EEAD4;
+  --fin-positive: #14B8A6;
+  --fin-warning: #F59E0B;
+  --fin-danger: #F87171;
+  --fin-focus-ring: rgba(20, 184, 166, 0.22);
+  --fin-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+  --fin-card-shadow-hover: 0 12px 28px -6px rgba(0, 0, 0, 0.42);
+}
+
+/* Typography & Mandatory Tabular Numerals */
+.finance-theme h1,
+.finance-theme h2,
+.finance-theme h3,
+.finance-theme h4 {
+  letter-spacing: -0.02em;
+}
+
+.finance-theme input[type='number'],
+.finance-theme table,
+.finance-theme .tabular-nums,
+.finance-theme .fin-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-theme .fin-text {
+  color: var(--fin-text);
+}
+
+.finance-theme .fin-muted {
+  color: var(--fin-text-muted);
+}
+
+.finance-theme .fin-primary-text {
+  color: var(--fin-primary);
+}
+
+.finance-theme .fin-accent-text {
+  color: var(--fin-accent-text);
+}
+
+/* Surfaces & Cards */
+.finance-theme .fin-card {
+  background-color: var(--fin-surface);
+  border: 1px solid var(--fin-border);
+  border-radius: 18px;
+  box-shadow: var(--fin-card-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.finance-theme .fin-card-hover:hover {
+  border-color: var(--fin-primary);
+  box-shadow: var(--fin-card-shadow-hover);
+}
+
+.finance-theme .fin-card-compact {
+  background-color: var(--fin-surface);
+  border: 1px solid var(--fin-border);
+  border-radius: 16px;
+  box-shadow: var(--fin-card-shadow);
+}
+
+.finance-theme .fin-subcard {
+  background-color: var(--fin-surface-alt);
+  border: 1px solid var(--fin-border);
+  border-radius: 14px;
+}
+
+/* Breadcrumb Office Pill */
+.finance-theme .fin-office-pill {
+  background-color: var(--fin-surface);
+  border: 1px solid var(--fin-border);
+  color: var(--fin-text-muted);
+  transition: all 0.2s ease;
+}
+
+.finance-theme .fin-office-pill:hover {
+  border-color: var(--fin-primary);
+  color: var(--fin-primary);
+  background-color: var(--fin-primary-soft);
+}
+
+/* BIDV Emerald Teal Banking Hero Banner */
+.finance-theme .fin-hero-banner {
+  position: relative;
+  overflow: hidden;
+  background: var(--fin-banner-gradient);
+  border: 1px solid rgba(255, 198, 47, 0.24);
+  border-radius: 22px;
+  box-shadow: 0 12px 28px -10px rgba(0, 75, 73, 0.34);
+  color: #FFFFFF;
+}
+
+.finance-theme .fin-hero-banner::before {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -40px;
+  width: 280px;
+  height: 280px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 198, 47, 0.16) 0%, rgba(255, 198, 47, 0) 70%);
+  pointer-events: none;
+}
+
+.finance-theme .fin-hero-banner::after {
+  content: '';
+  position: absolute;
+  bottom: -90px;
+  left: -40px;
+  width: 260px;
+  height: 260px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.14) 0%, rgba(94, 234, 212, 0) 70%);
+  pointer-events: none;
+}
+
+.finance-theme .fin-hero-icon {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 198, 47, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.finance-theme .fin-hero-badge {
+  background: rgba(0, 44, 42, 0.48);
+  border: 1px solid rgba(255, 198, 47, 0.55);
+  color: #FFC62F;
+}
+
+/* 3-Tab Switcher Rail inside Finance Hero Banner */
+.finance-theme .fin-tab-rail {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 4px;
+}
+
+.finance-theme .fin-tab-item {
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.84);
+  font-weight: 600;
+  min-height: 38px;
+  transition: all 0.2s ease;
+}
+
+.finance-theme .fin-tab-item:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: #FFFFFF;
+}
+
+.finance-theme .fin-tab-item-active {
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #006B68;
+  font-weight: 700;
+  min-height: 38px;
+  box-shadow: 0 3px 10px rgba(0, 32, 31, 0.22);
+}
+
+.dark .finance-theme .fin-tab-item-active {
+  background: #FFFFFF;
+  color: #00524F;
+}
+
+/* Form Controls — Comfortable 44px Height & Emerald Focus Halo */
+.finance-theme .fin-input,
+.finance-theme .fin-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 12px;
+  background-color: var(--fin-surface-alt);
+  border: 1px solid var(--fin-border);
+  color: var(--fin-text);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  outline: none;
+}
+
+.finance-theme .fin-input-sm,
+.finance-theme .fin-select-sm {
+  min-height: 38px;
+  padding: 0.375rem 0.625rem;
+  border-radius: 10px;
+  background-color: var(--fin-surface-alt);
+  border: 1px solid var(--fin-border);
+  color: var(--fin-text);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  outline: none;
+}
+
+.finance-theme .fin-input:focus,
+.finance-theme .fin-select:focus,
+.finance-theme .fin-input-sm:focus,
+.finance-theme .fin-select-sm:focus {
+  border-color: var(--fin-primary);
+  box-shadow: 0 0 0 3px var(--fin-focus-ring);
+  background-color: var(--fin-surface);
+}
+
+.finance-theme .fin-input-highlight {
+  background-color: var(--fin-primary-soft);
+  border-color: var(--fin-primary);
+}
+
+.finance-theme .fin-input::placeholder,
+.finance-theme .fin-input-sm::placeholder {
+  color: var(--fin-text-muted);
+  opacity: 0.72;
+}
+
+.finance-theme input[type='checkbox'] {
+  accent-color: #006B68;
+}
+
+.dark .finance-theme input[type='checkbox'] {
+  accent-color: #14B8A6;
+}
+
+/* Section Group Badges (A, B, C-D, E-F, G) */
+.finance-theme .fin-section-badge {
+  background-color: var(--fin-primary-solid);
+  color: #FFFFFF;
+  border-radius: 9px;
+}
+
+.finance-theme .fin-section-divider {
+  border-bottom: 1px solid var(--fin-border);
+}
+
+/* Buttons */
+.finance-theme .fin-btn-primary {
+  background-color: var(--fin-primary-solid);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  min-height: 40px;
+  font-weight: 700;
+  transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.finance-theme .fin-btn-primary:hover {
+  background-color: var(--fin-primary-dark);
+  box-shadow: 0 4px 12px rgba(0, 107, 104, 0.22);
+}
+
+.finance-theme .fin-btn-gold {
+  background-color: #FFC62F;
+  color: #0F2928;
+  border: 1px solid rgba(184, 130, 0, 0.25);
+  border-radius: 12px;
+  min-height: 40px;
+  font-weight: 700;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.finance-theme .fin-btn-gold:hover {
+  background-color: #F2B516;
+  box-shadow: 0 4px 12px rgba(255, 198, 47, 0.35);
+}
+
+.finance-theme .fin-btn-outline {
+  background-color: var(--fin-surface);
+  border: 1px solid var(--fin-border);
+  color: var(--fin-text);
+  border-radius: 12px;
+  min-height: 40px;
+  font-weight: 600;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.finance-theme .fin-btn-outline:hover {
+  border-color: var(--fin-primary);
+  color: var(--fin-primary);
+  background-color: var(--fin-primary-soft);
+}
+
+/* Quick Preset Pills (300 tr, 500 tr, 1 tỷ...) */
+.finance-theme .fin-quick-pill {
+  background-color: var(--fin-surface);
+  border: 1px solid var(--fin-border);
+  color: var(--fin-text-muted);
+  border-radius: 10px;
+  min-height: 32px;
+  transition: all 0.16s ease;
+}
+
+.finance-theme .fin-quick-pill:hover {
+  border-color: var(--fin-primary);
+  color: var(--fin-primary);
+}
+
+.finance-theme .fin-quick-pill-active {
+  background-color: var(--fin-primary-solid);
+  border: 1px solid var(--fin-primary-solid);
+  color: #FFFFFF;
+  border-radius: 10px;
+  min-height: 32px;
+  box-shadow: 0 3px 8px rgba(0, 107, 104, 0.22);
+}
+
+/* Selectable Choice Cards (Interest structure / Repayment method / Prepayment option) */
+.finance-theme .fin-choice {
+  background-color: var(--fin-surface-alt);
+  border: 1px solid var(--fin-border);
+  color: var(--fin-text);
+  border-radius: 12px;
+  transition: all 0.18s ease;
+}
+
+.finance-theme .fin-choice:hover {
+  border-color: var(--fin-primary);
+}
+
+.finance-theme .fin-choice-active {
+  background-color: var(--fin-primary-soft);
+  border: 1.5px solid var(--fin-primary);
+  color: var(--fin-text);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 107, 104, 0.1);
+}
+
+/* 7 Investment Asset Channel Tabs */
+.finance-theme .fin-asset-tab {
+  position: relative;
+  background-color: var(--fin-surface-alt);
+  border: 1px solid var(--fin-border);
+  color: var(--fin-text);
+  border-radius: 12px;
+  min-height: 44px;
+  transition: all 0.18s ease;
+}
+
+.finance-theme .fin-asset-tab svg {
+  color: var(--fin-primary);
+}
+
+.finance-theme .fin-asset-tab:hover {
+  border-color: var(--fin-primary);
+  background-color: var(--fin-primary-soft);
+}
+
+.finance-theme .fin-asset-tab-active {
+  position: relative;
+  background: linear-gradient(135deg, #005855 0%, #006B68 100%);
+  border: 1px solid rgba(255, 198, 47, 0.7);
+  color: #FFFFFF;
+  border-radius: 12px;
+  min-height: 44px;
+  box-shadow: 0 6px 16px rgba(0, 107, 104, 0.22);
+}
+
+.dark .finance-theme .fin-asset-tab-active {
+  background: linear-gradient(135deg, #006B68 0%, #008985 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.finance-theme .fin-asset-tab-active svg {
+  color: #FFC62F;
+}
+
+.finance-theme .fin-asset-tab-active::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: #FFC62F;
+}
+
+/* Primary Banking Result Hero Panel */
+.finance-theme .fin-result-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--fin-banner-gradient);
+  border: 1px solid rgba(255, 198, 47, 0.26);
+  border-top: 3px solid #FFC62F;
+  border-radius: 22px;
+  box-shadow: 0 14px 32px -10px rgba(0, 75, 73, 0.34);
+  color: #FFFFFF;
+}
+
+.finance-theme .fin-result-hero::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 260px;
+  height: 260px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 198, 47, 0.14) 0%, rgba(255, 198, 47, 0) 70%);
+  pointer-events: none;
+}
+
+/* Interior Analysis Sub-Tabs */
+.finance-theme .fin-subtab-bar {
+  background-color: var(--fin-surface-alt);
+  border-bottom: 1px solid var(--fin-border);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.finance-theme .fin-subtab-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.finance-theme .fin-subtab-btn {
+  color: var(--fin-text-muted);
+  border-radius: 10px;
+  min-height: 38px;
+  border: 1px solid transparent;
+  transition: all 0.16s ease;
+}
+
+.finance-theme .fin-subtab-btn:hover {
+  color: var(--fin-primary);
+  background-color: var(--fin-primary-soft);
+}
+
+.finance-theme .fin-subtab-btn-active {
+  background-color: var(--fin-surface);
+  color: var(--fin-primary);
+  border: 1px solid var(--fin-border);
+  border-bottom: 2px solid #FFC62F;
+  border-radius: 10px;
+  min-height: 38px;
+  box-shadow: 0 2px 6px rgba(0, 60, 58, 0.06);
+}
+
+/* Banking Data Tables */
+.finance-theme .fin-table-wrap {
+  border: 1px solid var(--fin-border);
+  border-radius: 14px;
+  background-color: var(--fin-surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.finance-theme .fin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-theme .fin-table thead tr {
+  background-color: var(--fin-table-header);
+  color: var(--fin-table-header-text);
+  border-bottom: 1px solid var(--fin-border);
+}
+
+.finance-theme .fin-table tbody tr {
+  border-bottom: 1px solid var(--fin-border);
+  transition: background-color 0.14s ease;
+}
+
+.finance-theme .fin-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.finance-theme .fin-table tbody tr:nth-child(even) {
+  background-color: var(--fin-surface-alt);
+}
+
+.finance-theme .fin-table tbody tr:hover {
+  background-color: var(--fin-primary-soft);
+}
+
+/* Semantic Status Callouts & Soft Badges */
+.finance-theme .fin-badge-soft {
+  background-color: var(--fin-primary-soft);
+  color: var(--fin-primary);
+  border: 1px solid rgba(0, 107, 104, 0.2);
+}
+
+.dark .finance-theme .fin-badge-soft {
+  border-color: rgba(20, 184, 166, 0.3);
+}
+
+.finance-theme .fin-badge-gold {
+  background-color: var(--fin-accent-soft);
+  color: var(--fin-accent-text);
+  border: 1px solid rgba(255, 198, 47, 0.45);
+}
+
+.finance-theme .fin-disclaimer {
+  background-color: var(--fin-surface);
+  border: 1px solid var(--fin-border);
+  border-left: 3px solid var(--fin-accent);
+  color: var(--fin-text-muted);
+  border-radius: 14px;
+}

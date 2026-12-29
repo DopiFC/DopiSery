@@ -33,12 +33,12 @@ export const InvestmentCharts: React.FC<InvestmentChartsProps> = ({ result, asse
     <div className="space-y-5">
       {/* Scenario Comparison Bar Chart */}
       {scenarios.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/70 space-y-3">
+        <div className="fin-subcard p-4 sm:p-5 space-y-3.5">
           <div>
-            <h4 className="text-sm font-bold text-[#0B132B] dark:text-white">
+            <h4 className="text-sm font-bold fin-text">
               So sánh giá trị dự kiến theo kịch bản ({assetTitle})
             </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] fin-muted">
               Các kịch bản dựa trên giả định do người dùng điều chỉnh, không phải dự báo thị trường
             </p>
           </div>
@@ -50,14 +50,14 @@ export const InvestmentCharts: React.FC<InvestmentChartsProps> = ({ result, asse
               const isGain = sc.netProfitVnd >= 0;
 
               return (
-                <div key={sc.id} className="space-y-1">
+                <div key={sc.id} className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-                    <span className="font-bold text-[#0B132B] dark:text-white">{sc.label}</span>
+                    <span className="font-bold fin-text">{sc.label}</span>
                     <span
                       className={`font-bold tabular-nums ${
                         isGain
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
+                          ? 'text-[#0D9488] dark:text-[#14B8A6]'
+                          : 'text-[#DC2626] dark:text-[#F87171]'
                       }`}
                     >
                       {sc.netProfitVnd >= 0 ? '+' : ''}
@@ -67,27 +67,30 @@ export const InvestmentCharts: React.FC<InvestmentChartsProps> = ({ result, asse
                   </div>
 
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                    <div className="flex items-center gap-2 text-[10px] fin-muted">
                       <span className="w-16 shrink-0">Vốn bỏ ra</span>
-                      <div className="flex-1 h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                      <div className="flex-1 h-2 rounded-full bg-[var(--fin-border)] overflow-hidden">
                         <div
-                          className="h-full bg-slate-500 dark:bg-slate-400 rounded-full"
-                          style={{ width: `${outW}%` }}
+                          className="h-full rounded-full"
+                          style={{ width: `${outW}%`, backgroundColor: '#526B69' }}
                         />
                       </div>
                       <span className="w-20 text-right tabular-nums">
                         {formatCompactVnd(sc.totalCashOutVnd)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                    <div className="flex items-center gap-2 text-[10px] fin-muted">
                       <span className="w-16 shrink-0">Giá trị nhận</span>
-                      <div className="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                      <div className="flex-1 h-2.5 rounded-full bg-[var(--fin-border)] overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${isGain ? 'bg-emerald-500' : 'bg-rose-500'}`}
-                          style={{ width: `${valW}%` }}
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${valW}%`,
+                            backgroundColor: isGain ? '#006B68' : '#DC2626',
+                          }}
                         />
                       </div>
-                      <span className="w-20 text-right font-bold text-[#0B132B] dark:text-white tabular-nums">
+                      <span className="w-20 text-right font-bold fin-text tabular-nums">
                         {formatCompactVnd(sc.expectedValueVnd)}
                       </span>
                     </div>
@@ -101,8 +104,8 @@ export const InvestmentCharts: React.FC<InvestmentChartsProps> = ({ result, asse
 
       {/* Value / Cash Flow Trajectory SVG */}
       {timeline.length >= 2 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
-          <h4 className="text-sm font-bold text-[#0B132B] dark:text-white">
+        <div className="fin-card p-4 sm:p-5 space-y-2.5">
+          <h4 className="text-sm font-bold fin-text">
             Biểu đồ tăng trưởng giá trị tài sản theo mốc thời gian
           </h4>
           <div className="w-full overflow-x-auto">
@@ -121,11 +124,16 @@ export const InvestmentCharts: React.FC<InvestmentChartsProps> = ({ result, asse
                       y1={y}
                       x2={svgW - padR}
                       y2={y}
-                      stroke="currentColor"
-                      className="text-slate-200 dark:text-slate-800"
+                      stroke="var(--fin-border)"
                       strokeDasharray="3 3"
                     />
-                    <text x={padL - 8} y={y + 3} textAnchor="end" className="fill-slate-400 text-[9px]">
+                    <text
+                      x={padL - 8}
+                      y={y + 3}
+                      textAnchor="end"
+                      fill="var(--fin-text-muted)"
+                      className="text-[9px] tabular-nums"
+                    >
                       {formatCompactVnd(maxTimelineVal * tick)}
                     </text>
                   </g>
@@ -143,6 +151,7 @@ export const InvestmentCharts: React.FC<InvestmentChartsProps> = ({ result, asse
                   idx === 0 ||
                   idx === timeline.length - 1 ||
                   idx % Math.ceil(timeline.length / 8) === 0;
+                const isLast = idx === timeline.length - 1;
 
                 return (
                   <g key={idx}>
@@ -152,18 +161,31 @@ export const InvestmentCharts: React.FC<InvestmentChartsProps> = ({ result, asse
                       width={barW}
                       height={Math.max(2, h)}
                       rx={3}
-                      className={
-                        row.cumulativeProfitVnd >= 0
-                          ? 'fill-emerald-500/85'
-                          : 'fill-blue-500/85'
+                      fill={
+                        isLast
+                          ? '#006B68'
+                          : row.cumulativeProfitVnd >= 0
+                          ? '#14B8A6'
+                          : '#0F766E'
                       }
                     />
+                    {isLast && h > 6 && (
+                      <rect
+                        x={x}
+                        y={y}
+                        width={barW}
+                        height={3}
+                        rx={1.5}
+                        fill="#FFC62F"
+                      />
+                    )}
                     {showLabel && (
                       <text
                         x={x + barW / 2}
                         y={svgH - 12}
                         textAnchor="middle"
-                        className="fill-slate-500 dark:fill-slate-400 text-[9px]"
+                        fill="var(--fin-text-muted)"
+                        className="text-[9px] tabular-nums"
                       >
                         {row.periodLabel.slice(0, 11)}
                       </text>
