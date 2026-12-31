@@ -24,6 +24,9 @@ const ROUTE_SLUGS = [
   'finance',
   'finance/loan-calculator',
   'finance/investment-calculator',
+  'library',
+  'guide',
+  'terms',
 ];
 
 if (fs.existsSync(indexPath)) {

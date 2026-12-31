@@ -190,6 +190,36 @@ export const APP_ROUTES: RouteMeta[] = [
       'Ước tính lợi nhuận cho Vàng, Chứng khoán, Bất động sản, Tiết kiệm, Trái phiếu, Quỹ đầu tư và Dự án kinh doanh với ROI, CAGR, XIRR.',
     relatedToolIds: ['loan-calculator', 'finance-overview'],
   },
+  {
+    path: '/library',
+    toolId: 'library',
+    title: 'Kho tài liệu công cụ – DopiSery Library (Coming Soon) | DopiSery',
+    breadcrumbCategory: 'Kho tài liệu công cụ',
+    breadcrumbLabel: 'Kho tài liệu công cụ',
+    description:
+      'Kho tài liệu công cụ đang được phát triển. Nơi tổng hợp và chia sẻ miễn phí các tài liệu, biểu mẫu, công cụ văn phòng và tài nguyên hữu ích.',
+    relatedToolIds: ['pdf-to-word', 'word-to-pdf', 'finance-overview'],
+  },
+  {
+    path: '/guide',
+    toolId: 'guide',
+    title: 'Hướng dẫn sử dụng | DopiSery',
+    breadcrumbCategory: 'Hỗ trợ',
+    breadcrumbLabel: 'Hướng dẫn sử dụng',
+    description:
+      'Hướng dẫn chi tiết cách sử dụng toàn bộ công cụ văn phòng PDF, Word, Excel, DopiSery Finance và giải đáp câu hỏi thường gặp.',
+    relatedToolIds: ['pdf-to-word', 'word-to-pdf', 'loan-calculator'],
+  },
+  {
+    path: '/terms',
+    toolId: 'terms',
+    title: 'Điều khoản sử dụng | DopiSery',
+    breadcrumbCategory: 'Pháp lý',
+    breadcrumbLabel: 'Điều khoản sử dụng',
+    description:
+      'Điều khoản sử dụng chi tiết cho nền tảng DopiSery bao gồm công cụ xử lý tài liệu, DopiSery Finance, Kho tài liệu công cụ và quyền riêng tư.',
+    relatedToolIds: ['guide', 'library', 'home'],
+  },
 ];
 
 export function getRouteByToolId(toolId: ToolId): RouteMeta {

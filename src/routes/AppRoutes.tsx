@@ -18,16 +18,21 @@ import { WordToPdfPage } from '../pages/WordToPdfPage';
 import { FinanceOverviewPage } from '../pages/FinanceOverviewPage';
 import { FinanceLoanPage } from '../pages/FinanceLoanPage';
 import { FinanceInvestmentPage } from '../pages/FinanceInvestmentPage';
+import { LibraryPage } from '../pages/LibraryPage';
+import { GuidePage } from '../pages/GuidePage';
+import { TermsPage } from '../pages/TermsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 interface AppRoutesProps {
   onOpenPrivacy: () => void;
   onOpenGuide: () => void;
+  onOpenFeedback: () => void;
 }
 
 export const AppRoutes: React.FC<AppRoutesProps> = ({
   onOpenPrivacy,
   onOpenGuide,
+  onOpenFeedback,
 }) => {
   const { currentRoute } = useRouter();
 
@@ -72,6 +77,12 @@ export const AppRoutes: React.FC<AppRoutesProps> = ({
       return <FinanceLoanPage />;
     case 'investment-calculator':
       return <FinanceInvestmentPage />;
+    case 'library':
+      return <LibraryPage onOpenFeedback={onOpenFeedback} />;
+    case 'guide':
+      return <GuidePage onOpenPrivacy={onOpenPrivacy} onOpenFeedback={onOpenFeedback} />;
+    case 'terms':
+      return <TermsPage onOpenPrivacy={onOpenPrivacy} onOpenFeedback={onOpenFeedback} />;
     default:
       return <HomePage onOpenPrivacy={onOpenPrivacy} onOpenGuide={onOpenGuide} />;
   }

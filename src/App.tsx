@@ -11,15 +11,11 @@ import { Footer } from './components/Footer';
 import { PrivacyModal } from './components/PrivacyModal';
 import { DonateModal } from './components/DonateModal';
 import { FeedbackModal } from './components/FeedbackModal';
-import { GuideModal } from './components/GuideModal';
-import { TermsModal } from './components/TermsModal';
 import { MenuDrawer } from './components/MenuDrawer';
 
 const AppShell: React.FC = () => {
   const { currentRoute, currentTool, navigate } = useRouter();
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
-  const [isGuideOpen, setIsGuideOpen] = useState(false);
-  const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [isDonateOpen, setIsDonateOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -52,34 +48,22 @@ const AppShell: React.FC = () => {
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <AppRoutes
           onOpenPrivacy={() => setIsPrivacyOpen(true)}
-          onOpenGuide={() => setIsGuideOpen(true)}
+          onOpenGuide={() => navigate('guide')}
+          onOpenFeedback={() => setIsFeedbackOpen(true)}
         />
       </main>
 
       {/* Global Footer */}
       <Footer
         onOpenPrivacy={() => setIsPrivacyOpen(true)}
-        onOpenGuide={() => setIsGuideOpen(true)}
-        onOpenTerms={() => setIsTermsOpen(true)}
         onOpenDonate={() => setIsDonateOpen(true)}
         onOpenFeedback={() => setIsFeedbackOpen(true)}
       />
 
       {/* Global Modals */}
-      <GuideModal
-        isOpen={isGuideOpen}
-        onClose={() => setIsGuideOpen(false)}
-        onSelectTool={(id) => navigate(id)}
-      />
-
       <PrivacyModal
         isOpen={isPrivacyOpen}
         onClose={() => setIsPrivacyOpen(false)}
-      />
-
-      <TermsModal
-        isOpen={isTermsOpen}
-        onClose={() => setIsTermsOpen(false)}
       />
 
       <DonateModal
@@ -98,14 +82,6 @@ const AppShell: React.FC = () => {
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
         currentTool={currentTool}
-        onOpenGuide={() => {
-          setIsMenuOpen(false);
-          setIsGuideOpen(true);
-        }}
-        onOpenTerms={() => {
-          setIsMenuOpen(false);
-          setIsTermsOpen(true);
-        }}
         onOpenDonate={() => {
           setIsMenuOpen(false);
           setIsDonateOpen(true);

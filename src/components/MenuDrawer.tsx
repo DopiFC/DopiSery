@@ -15,6 +15,8 @@ import {
   Landmark,
   Briefcase,
   TrendingUp,
+  Library,
+  Clock,
 } from 'lucide-react';
 import { ToolId } from '../types';
 import {
@@ -67,8 +69,6 @@ interface MenuDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   currentTool: ToolId;
-  onOpenGuide: () => void;
-  onOpenTerms: () => void;
   onOpenDonate: () => void;
   onOpenFeedback: () => void;
   onOpenPrivacy: () => void;
@@ -78,8 +78,6 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
   isOpen,
   onClose,
   currentTool,
-  onOpenGuide,
-  onOpenTerms,
   onOpenDonate,
   onOpenFeedback,
   onOpenPrivacy,
@@ -141,6 +139,14 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
     });
   }, [drawerQuery]);
 
+  const matchesLibrary = useMemo(() => {
+    const q = normalizeSearchText(drawerQuery);
+    if (!q) return true;
+    return normalizeSearchText(
+      'kho tai lieu cong cu dopisery library bieu mau excel word pdf coming soon thu vien'
+    ).includes(q);
+  }, [drawerQuery]);
+
   const toggleGroup = (categoryId: ToolCategoryId) => {
     setExpandedGroups((prev) => ({
       ...prev,
@@ -193,7 +199,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Tài liệu Văn phòng & DopiSery Finance
+                  Văn phòng • Finance • Kho tài liệu
                 </p>
               </div>
             </div>
@@ -215,7 +221,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
               type="text"
               value={drawerQuery}
               onChange={(e) => setDrawerQuery(e.target.value)}
-              placeholder="Tìm nhanh: Word, PDF, khoản vay, đầu tư..."
+              placeholder="Tìm nhanh: Word, PDF, khoản vay, đầu tư, thư viện..."
               aria-label="Tìm nhanh công cụ trong menu"
               className="w-full pl-9 pr-8 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-xs text-[#0B132B] dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition"
             />
@@ -234,7 +240,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-          {/* Home Link */}
+          {/* 1. TRANG CHỦ */}
           {!isSearching && (
             <AppLink
               to="home"
@@ -267,78 +273,13 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
             </AppLink>
           )}
 
-          {/* SEPARATE AREA: DOPISERY FINANCE (Never mixed into Office categories) */}
-          {matchingFinanceItems.length > 0 && (
-            <div className="rounded-2xl border border-emerald-200/90 dark:border-emerald-800/60 bg-gradient-to-b from-[#0B132B]/[0.03] to-emerald-50/40 dark:from-emerald-950/30 dark:to-slate-900 overflow-hidden">
-              <div className="px-3.5 py-2.5 flex items-center justify-between bg-[#0B132B] text-white">
-                <div className="flex items-center gap-2">
-                  <Landmark className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider">
-                    DopiSery Finance • Tài chính
-                  </span>
-                </div>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  Khu vực riêng
-                </span>
-              </div>
-              <div className="p-2 space-y-1">
-                {matchingFinanceItems.map((item) => {
-                  const isActive = currentTool === item.id;
-                  const IconComp =
-                    item.icon === 'loan'
-                      ? Briefcase
-                      : item.icon === 'invest'
-                      ? TrendingUp
-                      : Landmark;
-                  return (
-                    <AppLink
-                      key={item.id}
-                      to={item.id}
-                      onNavigate={onClose}
-                      className={`w-full group flex items-center gap-3 p-2.5 rounded-xl transition text-left cursor-pointer ${
-                        isActive
-                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700'
-                          : 'hover:bg-white dark:hover:bg-slate-800/60 border border-transparent'
-                      }`}
-                    >
-                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B132B] to-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs">
-                        <IconComp className="w-4 h-4" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm font-bold text-[#0B132B] dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-300 leading-snug">
-                            {item.name}
-                          </span>
-                          {item.badge && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                          {item.tagline}
-                        </p>
-                      </div>
-                      {isActive ? (
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-emerald-600 transition shrink-0" />
-                      )}
-                    </AppLink>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* OFFICE TOOLS SECTION HEADER */}
+          {/* 2. CÔNG CỤ VĂN PHÒNG (Accordion Categories) */}
           {matchingTools.length > 0 && (
             <div className="px-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              Công cụ văn phòng & Tài liệu ({matchingTools.length})
+              Công cụ văn phòng ({matchingTools.length})
             </div>
           )}
 
-          {/* Accordion Tool Categories with real AppLink URLs */}
           <div className="space-y-2.5">
             {TOOL_CATEGORIES.map((category) => {
               const items = matchingTools.filter((t) => t.category === category.id);
@@ -434,24 +375,133 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                 </div>
               );
             })}
+          </div>
 
-            {isSearching && matchingTools.length === 0 && matchingFinanceItems.length === 0 && (
+          {/* 3. DOPISERY FINANCE (Separate Area) */}
+          {matchingFinanceItems.length > 0 && (
+            <div className="rounded-2xl border border-emerald-200/90 dark:border-emerald-800/60 bg-gradient-to-b from-[#006B68]/[0.04] to-emerald-50/40 dark:from-emerald-950/30 dark:to-slate-900 overflow-hidden">
+              <div className="px-3.5 py-2.5 flex items-center justify-between bg-gradient-to-r from-[#004B49] to-[#006B68] text-white">
+                <div className="flex items-center gap-2">
+                  <Landmark className="w-3.5 h-3.5 text-[#FFC62F]" />
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider">
+                    DopiSery Finance
+                  </span>
+                </div>
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/20 text-[#FFC62F] border border-[#FFC62F]/40">
+                  Tài chính riêng
+                </span>
+              </div>
+              <div className="p-2 space-y-1">
+                {matchingFinanceItems.map((item) => {
+                  const isActive = currentTool === item.id;
+                  const IconComp =
+                    item.icon === 'loan'
+                      ? Briefcase
+                      : item.icon === 'invest'
+                      ? TrendingUp
+                      : Landmark;
+                  return (
+                    <AppLink
+                      key={item.id}
+                      to={item.id}
+                      onNavigate={onClose}
+                      className={`w-full group flex items-center gap-3 p-2.5 rounded-xl transition text-left cursor-pointer ${
+                        isActive
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700'
+                          : 'hover:bg-white dark:hover:bg-slate-800/60 border border-transparent'
+                      }`}
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#004B49] to-[#006B68] text-[#FFC62F] flex items-center justify-center shrink-0 shadow-xs">
+                        <IconComp className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-bold text-[#0B132B] dark:text-white group-hover:text-[#006B68] dark:group-hover:text-emerald-300 leading-snug">
+                            {item.name}
+                          </span>
+                          {item.badge && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-[#006B68] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                              {item.badge}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                          {item.tagline}
+                        </p>
+                      </div>
+                      {isActive ? (
+                        <Check className="w-4 h-4 text-[#006B68] dark:text-emerald-400 shrink-0" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#006B68] transition shrink-0" />
+                      )}
+                    </AppLink>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 4. KHO TÀI LIỆU CÔNG CỤ (DOPISERY LIBRARY — COMING SOON) */}
+          {matchesLibrary && (
+            <AppLink
+              to="library"
+              onNavigate={onClose}
+              className={`w-full group flex items-center justify-between gap-3 p-3 rounded-2xl border transition text-left cursor-pointer ${
+                currentTool === 'library'
+                  ? 'bg-blue-50/90 dark:bg-blue-950/60 border-blue-300 dark:border-blue-700'
+                  : 'bg-gradient-to-r from-blue-50/60 to-indigo-50/50 dark:from-slate-800/70 dark:to-indigo-950/30 border-blue-200/80 dark:border-slate-700/80 hover:border-blue-400 dark:hover:border-blue-600'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <Library className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-sm font-bold text-[#0B132B] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-blue-300">
+                      Kho tài liệu công cụ
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/70 shrink-0">
+                      <Clock className="w-2.5 h-2.5" />
+                      Coming Soon
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    DopiSery Library • Tài liệu & biểu mẫu miễn phí
+                  </p>
+                </div>
+              </div>
+              {currentTool === 'library' ? (
+                <Check className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#2563EB] transition shrink-0" />
+              )}
+            </AppLink>
+          )}
+
+          {isSearching &&
+            matchingTools.length === 0 &&
+            matchingFinanceItems.length === 0 &&
+            !matchesLibrary && (
               <div className="p-6 text-center rounded-2xl border border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
                 Không tìm thấy công cụ nào khớp với &ldquo;{drawerQuery}&rdquo;.
               </div>
             )}
-          </div>
 
-          {/* Complete Help, Policies & Community Shortcuts */}
+          {/* 5 & 6. HƯỚNG DẪN SỬ DỤNG, ĐIỀU KHOẢN SỬ DỤNG & HỖ TRỢ */}
           <div className="pt-2 space-y-2">
             <div className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              Hướng dẫn, Chính sách & Hỗ trợ
+              Hướng dẫn, Pháp lý & Hỗ trợ
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenGuide}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 dark:bg-blue-950/30 dark:hover:bg-blue-950/50 text-blue-900 dark:text-blue-200 border border-blue-200/70 dark:border-blue-800/50 text-xs font-semibold transition cursor-pointer"
+            <AppLink
+              to="guide"
+              onNavigate={onClose}
+              className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                currentTool === 'guide'
+                  ? 'bg-blue-100/80 dark:bg-blue-950/70 border-blue-300 dark:border-blue-700 text-blue-900 dark:text-blue-200'
+                  : 'bg-blue-50/70 hover:bg-blue-100/70 dark:bg-blue-950/30 dark:hover:bg-blue-950/50 text-blue-900 dark:text-blue-200 border-blue-200/70 dark:border-blue-800/50'
+              }`}
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center shrink-0">
@@ -460,17 +510,25 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                 <div className="text-left">
                   <span className="block font-bold">Hướng dẫn sử dụng</span>
                   <span className="text-[11px] text-blue-700/80 dark:text-blue-300/80 font-normal">
-                    Cách chuyển PDF sang Word & bảo mật
+                    Chi tiết 14 công cụ VP, Finance & FAQ
                   </span>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-blue-500 shrink-0" />
-            </button>
+              {currentTool === 'guide' ? (
+                <Check className="w-4 h-4 text-[#2563EB] shrink-0" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-blue-500 shrink-0" />
+              )}
+            </AppLink>
 
-            <button
-              type="button"
-              onClick={onOpenTerms}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/60 text-xs font-semibold transition cursor-pointer"
+            <AppLink
+              to="terms"
+              onNavigate={onClose}
+              className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                currentTool === 'terms'
+                  ? 'bg-slate-200/80 dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-[#0B132B] dark:text-white'
+                  : 'bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200/80 dark:border-slate-700/60'
+              }`}
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-slate-700 dark:bg-slate-700 text-white flex items-center justify-center shrink-0">
@@ -479,12 +537,16 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                 <div className="text-left">
                   <span className="block font-bold">Điều khoản sử dụng</span>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
-                    Quy định sử dụng dịch vụ DopiSery
+                    10 điều quy định pháp lý & bảo mật
                   </span>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-            </button>
+              {currentTool === 'terms' ? (
+                <Check className="w-4 h-4 text-slate-700 dark:text-slate-200 shrink-0" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+              )}
+            </AppLink>
 
             <button
               type="button"
@@ -498,7 +560,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                 <div className="text-left">
                   <span className="block font-bold">Gửi phản hồi & Góp ý</span>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
-                    nhgb2605@gmail.com
+                    Báo lỗi kỹ thuật hoặc đề xuất tính năng
                   </span>
                 </div>
               </div>
@@ -535,14 +597,14 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
           >
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Chính sách quyền riêng tư • 100% Bảo mật</span>
+              <span>Chính sách quyền riêng tư • Xử lý cục bộ</span>
             </div>
             <ChevronRight className="w-4 h-4 opacity-70 shrink-0" />
           </button>
 
           <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 px-1">
             <span>DopiSery • Document & Finance Tools</span>
-            <span className="font-medium">v3.0.0</span>
+            <span className="font-medium">v3.1.0</span>
           </div>
         </div>
       </aside>

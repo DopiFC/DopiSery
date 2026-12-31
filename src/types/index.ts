@@ -17,6 +17,9 @@ export type ToolId =
   | 'finance-overview'
   | 'loan-calculator'
   | 'investment-calculator'
+  | 'library'
+  | 'guide'
+  | 'terms'
   | 'privacy';
 
 export interface ToolItem {
