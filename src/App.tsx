@@ -12,6 +12,11 @@ import { PrivacyModal } from './components/PrivacyModal';
 import { DonateModal } from './components/DonateModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { MenuDrawer } from './components/MenuDrawer';
+import { TermsConsentModal } from './components/TermsConsentModal';
+import { SpringBlossomProvider } from './components/SpringBlossomContext';
+import { SpringBlossomOverlay } from './components/SpringBlossomOverlay';
+
+const FINANCE_TOOL_IDS = ['finance-overview', 'loan-calculator', 'investment-calculator'];
 
 const AppShell: React.FC = () => {
   const { currentRoute, currentTool, navigate } = useRouter();
@@ -31,9 +36,13 @@ const AppShell: React.FC = () => {
   }, [isDark]);
 
   const currentPageLabel = currentRoute ? currentRoute.breadcrumbLabel : 'Trang 404';
+  const isFinanceArea = FINANCE_TOOL_IDS.includes(currentTool);
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#F4F8FF] via-[#F8FAFF] to-[#F3F6FF] dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 text-[#0B132B] dark:text-slate-100 font-sans transition-colors selection:bg-blue-600 selection:text-white">
+      {/* Global Falling Spring Blossoms & Corner Mai/Dao Accents */}
+      <SpringBlossomOverlay showCornerBranches={!isFinanceArea} />
+
       {/* Global Header */}
       <Header
         currentTool={currentTool}
@@ -61,6 +70,8 @@ const AppShell: React.FC = () => {
       />
 
       {/* Global Modals */}
+      <TermsConsentModal />
+
       <PrivacyModal
         isOpen={isPrivacyOpen}
         onClose={() => setIsPrivacyOpen(false)}
@@ -102,7 +113,9 @@ const AppShell: React.FC = () => {
 export default function App() {
   return (
     <RouterProvider>
-      <AppShell />
+      <SpringBlossomProvider>
+        <AppShell />
+      </SpringBlossomProvider>
     </RouterProvider>
   );
 }

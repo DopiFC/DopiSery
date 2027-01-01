@@ -193,11 +193,11 @@ export const APP_ROUTES: RouteMeta[] = [
   {
     path: '/library',
     toolId: 'library',
-    title: 'Kho tài liệu công cụ – DopiSery Library (Coming Soon) | DopiSery',
+    title: 'Kho tài liệu công cụ – DopiSery Library | DopiSery',
     breadcrumbCategory: 'Kho tài liệu công cụ',
     breadcrumbLabel: 'Kho tài liệu công cụ',
     description:
-      'Kho tài liệu công cụ đang được phát triển. Nơi tổng hợp và chia sẻ miễn phí các tài liệu, biểu mẫu, công cụ văn phòng và tài nguyên hữu ích.',
+      'Kho tài liệu công cụ miễn phí của DopiSery: tổng hợp tài liệu prompt AI, biểu mẫu, tệp Excel, Word, PDF và tài nguyên học tập hữu ích.',
     relatedToolIds: ['pdf-to-word', 'word-to-pdf', 'finance-overview'],
   },
   {

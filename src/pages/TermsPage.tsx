@@ -100,10 +100,10 @@ export const TermsPage: React.FC<TermsPageProps> = ({
 
         <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
           <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
-            Cập nhật gần nhất: 31/12/2026
+            Cập nhật gần nhất: 01/01/2027
           </span>
           <span className="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-300 font-semibold border border-blue-200/70 dark:border-blue-800/60">
-            Phiên bản điều khoản: v3.1
+            Phiên bản điều khoản: v3.2
           </span>
           <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200/70 dark:border-emerald-800/60">
             Áp dụng theo pháp luật Việt Nam
@@ -329,22 +329,22 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               </span>
               <span>Kho tài liệu công cụ (DopiSery Library)</span>
             </h2>
-            <div className="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/60 text-xs sm:text-sm text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
-              <Library className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 text-xs sm:text-sm text-[#0B132B] dark:text-slate-200 flex items-start gap-2.5">
+              <Library className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0 mt-0.5" />
               <span>
-                <strong>Trạng thái hiện tại — Coming Soon:</strong> Tại thời điểm ban hành Điều khoản này, chuyên mục{' '}
+                <strong>Trạng thái hiện tại — Mở thử nghiệm (Beta):</strong> Chuyên mục{' '}
                 <AppLink to="library" className="underline font-bold">
                   Kho tài liệu công cụ (/DopiSery/library)
                 </AppLink>{' '}
-                đang trong quá trình phát triển và <strong>chưa cung cấp tính năng đăng tải hay tải xuống tài liệu</strong>.
+                hiện đã mở thử nghiệm với tệp mẫu đầu tiên (mục <em>Tài liệu prompt AI viết tiểu luận</em> dạng Notepad <code>.txt</code>) và đang tiếp tục được quản trị viên mở rộng thêm các danh mục tài liệu miễn phí khác.
               </span>
             </div>
             <ul className="space-y-2 list-disc pl-5">
               <li>
-                <strong>Mục tiêu chia sẻ miễn phí:</strong> Khi chính thức ra mắt, Kho tài liệu công cụ hướng tới việc tổng hợp và chia sẻ hoàn toàn miễn phí các biểu mẫu, tệp Excel, Word, PDF và tài nguyên văn phòng hữu ích phục vụ học tập và làm việc cho cộng đồng.
+                <strong>Mục tiêu chia sẻ miễn phí:</strong> Kho tài liệu công cụ hướng tới việc tổng hợp và chia sẻ hoàn toàn miễn phí các bộ prompt AI, biểu mẫu, tệp Excel, Word, PDF và tài nguyên văn phòng hữu ích phục vụ học tập và làm việc cho cộng đồng.
               </li>
               <li>
-                <strong>Quy định sử dụng khi thư viện hoạt động:</strong> Người dùng được tải xuống và sử dụng các tài liệu công khai đúng mục đích hợp pháp, tôn trọng ghi chú nguồn gốc/giấy phép đi kèm và tự chịu trách nhiệm rà soát lại nội dung biểu mẫu trước khi áp dụng vào tình huống thực tế (đặc biệt với các mẫu văn bản pháp lý, hợp đồng hoặc bảng tính).
+                <strong>Quy định sử dụng tài liệu:</strong> Người dùng được xem trước, tải xuống và sử dụng các tài liệu công khai đúng mục đích hợp pháp, tôn trọng ghi chú nguồn gốc/giấy phép đi kèm và tự chịu trách nhiệm rà soát lại nội dung biểu mẫu trước khi áp dụng vào tình huống thực tế (đặc biệt với bài tiểu luận học thuật, mẫu văn bản pháp lý hoặc bảng tính).
               </li>
               <li>
                 <strong>Nghiêm cấm vi phạm bản quyền:</strong> Không được sử dụng tài liệu từ Kho tài liệu công cụ để thực hiện hành vi xâm phạm bản quyền, giả mạo xuất xứ hoặc đóng gói kinh doanh trái phép khi chưa được phép của chủ sở hữu.
@@ -381,7 +381,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                     <strong>Tài liệu & nội dung thao tác:</strong> Tệp PDF, Word (.docx), Excel (.xlsx/.xls/.csv), hình ảnh, nội dung văn bản, mã QR, mật khẩu PDF AES-256 và thông số nhập trong DopiSery Finance được xử lý trực tiếp trong bộ nhớ RAM trình duyệt bằng JavaScript, Web Worker và WebAssembly (bao gồm gói ngôn ngữ OCR đóng gói cục bộ). DopiSery hiện <strong>không vận hành máy chủ backend riêng</strong> để tải lên, đọc trộm hoặc lưu trữ tệp tài liệu của Người dùng.
                   </li>
                   <li>
-                    <strong>Lưu trữ cục bộ trên thiết bị (<code>localStorage</code> & Cache):</strong> Khi Người dùng chủ động nhấn nút &ldquo;Lưu&rdquo; kịch bản trong DopiSery Finance, thông số kịch bản được lưu vào <code>localStorage</code> ngay trên trình duyệt thiết bị đó (khóa <code>dopisery_finance_loan_scenarios_v1</code> và <code>dopisery_finance_investment_scenarios_v1</code>). Khi sử dụng OCR, trình duyệt có thể lưu bộ nhớ đệm mô hình nhận dạng chữ (<code>dopisery-ocr-cache-v3</code>) để tăng tốc lần chạy sau; bộ nhớ đệm này không lưu nội dung tài liệu của Người dùng.
+                    <strong>Lưu trữ cục bộ trên thiết bị (<code>localStorage</code> & Cache):</strong> Trình duyệt chỉ lưu các khóa cục bộ phục vụ trải nghiệm gồm: trạng thái xác nhận Điều khoản sử dụng có thời hạn 24 giờ (<code>dopisery_terms_consent_v1</code>), tùy chọn mật độ hiệu ứng hoa lá xuân rơi (<code>dopisery_spring_fx_level_v1</code>), kịch bản DopiSery Finance nếu Người dùng chủ động bấm Lưu (<code>dopisery_finance_loan_scenarios_v1</code>, <code>dopisery_finance_investment_scenarios_v1</code>), và bộ nhớ đệm mô hình nhận dạng OCR (<code>dopisery-ocr-cache-v3</code>) — không lưu nội dung tài liệu của Người dùng.
                   </li>
                 </ul>
               </div>

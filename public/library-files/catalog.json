@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2027-01-01",
+  "items": [
+    {
+      "id": "prompt-ai-viet-tieu-luan-test",
+      "category": "Tài liệu prompt AI viết tiểu luận",
+      "title": "Bộ Prompt AI viết tiểu luận (File Test Notepad)",
+      "description": "Tệp Notepad (.txt) thử nghiệm gồm các mẫu prompt lập dàn ý, triển khai đoạn văn học thuật, rà soát lập luận và nguyên tắc kiểm chứng nguồn khi viết tiểu luận.",
+      "fileName": "tai-lieu-prompt-ai-viet-tieu-luan-test.txt",
+      "format": "TXT (Notepad)",
+      "fileSizeLabel": "3,7 KB",
+      "updatedAt": "01/01/2027",
+      "isTest": true,
+      "tags": ["Prompt AI", "Tiểu luận", "Notepad (.txt)", "File Test"]
+    }
+  ]
+}

@@ -743,9 +743,9 @@ export const GUIDE_FAQS: GuideFaqItem[] = [
   },
   {
     category: 'library',
-    question: 'Kho tài liệu công cụ (DopiSery Library) hiện đã tải được biểu mẫu chưa?',
+    question: 'Kho tài liệu công cụ (DopiSery Library) hiện đã tải được tài liệu chưa?',
     answer:
-      'Chưa. Chuyên mục Kho tài liệu công cụ (/DopiSery/library) hiện đang ở trạng thái Coming Soon (đang phát triển và chuẩn bị nội dung kiểm duyệt). Khi chính thức mở tải xuống miễn phí, hệ thống sẽ cập nhật thông báo rõ ràng trên trang.',
+      'Kho tài liệu công cụ (/DopiSery/library) đã bắt đầu mở thử nghiệm với tệp Notepad (.txt) đầu tiên thuộc mục "Tài liệu prompt AI viết tiểu luận", hỗ trợ xem nhanh và tải xuống miễn phí. Các danh mục biểu mẫu Word, Excel, PDF khác sẽ tiếp tục được quản trị viên cập nhật thêm.',
   },
   {
     category: 'general',

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Landmark, Briefcase, TrendingUp, ArrowRight, ShieldCheck } from 'lucide-react';
 import { ToolGrid } from '../components/ToolGrid';
-import { Tet2027Widget } from '../components/Tet2027Widget';
+import { Tet2027Banner } from '../components/Tet2027Banner';
 import { AppLink, useRouter } from '../routes/RouterContext';
 
 interface HomePageProps {
@@ -16,7 +16,9 @@ export const HomePage: React.FC<HomePageProps> = ({
   const { navigate } = useRouter();
 
   return (
-    <div className="space-y-12 sm:space-y-16">
+    <div className="space-y-8 sm:space-y-12">
+      <Tet2027Banner />
+
       <ToolGrid
         onSelectTool={(id) => navigate(id)}
         onOpenPrivacy={onOpenPrivacy}
@@ -93,12 +95,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="flex items-center gap-2 text-[11px] text-slate-300 pt-1">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Mọi phép tính, kịch bản lưu trữ và báo cáo PDF/Excel/CSV đều xử lý trực tiếp trên trình duyệt — bảo mật dữ liệu tài chính tuyệt đối.</span>
+            <span>Mọi phép tính, kịch bản lưu trữ và báo cáo PDF/Excel/CSV đều xử lý trực tiếp trên trình duyệt — bảo mật dữ liệu tài chính tối đa.</span>
           </div>
         </div>
       </section>
-
-      <Tet2027Widget />
     </div>
   );
 };

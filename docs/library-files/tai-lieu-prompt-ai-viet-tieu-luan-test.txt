@@ -1,0 +1,61 @@
+======================================================================
+DOPISERY LIBRARY — FILE TEST DẠNG NOTEPAD (.TXT)
+Mục: Tài liệu prompt AI viết tiểu luận
+Phiên bản: Test v1.0 | Cập nhật: 01/01/2027
+Nguồn: https://dopifc.github.io/DopiSery/library
+======================================================================
+
+[LƯU Ý]
+Đây là tệp văn bản Notepad (.txt) chuẩn UTF-8 dùng để kiểm thử tính năng
+xem nhanh và tải xuống tài liệu trong Kho tài liệu công cụ DopiSery.
+Bạn có thể sử dụng trực tiếp các khung prompt bên dưới làm tài liệu tham
+khảo khi lập dàn ý, phát triển luận điểm và biên tập bài tiểu luận.
+
+----------------------------------------------------------------------
+1. PROMPT LẬP DÀN Ý CHI TIẾT CHO BÀI TIỂU LUẬN
+----------------------------------------------------------------------
+"Bạn là giảng viên đại học chuyên ngành [TÊN NGÀNH HỌC]. Hãy giúp tôi
+xây dựng dàn ý chi tiết cho bài tiểu luận với đề tài: '[TÊN ĐỀ TÀI]'.
+
+Yêu cầu:
+- Độ dài dự kiến: khoảng [SỐ TỪ, ví dụ 2.500 - 3.000] từ.
+- Bố cục gồm: Mở đầu (lý do chọn đề tài, mục tiêu, phạm vi nghiên cứu),
+  Cơ sở lý luận, Thực trạng / Phân tích vấn đề, Giải pháp / Kiến nghị,
+  và Kết luận.
+- Với mỗi mục lớn, hãy gợi ý 2–3 ý chính cần triển khai và loại dẫn chứng
+  hoặc số liệu thực tế tôi cần tự tìm kiếm để bổ sung.
+- Không bịa đặt số liệu hay tên tài liệu tham khảo."
+
+----------------------------------------------------------------------
+2. PROMPT TRIỂN KHAI ĐOẠN VĂN HỌC THUẬT TỪ Ý TƯỞNG CÓ SẴN
+----------------------------------------------------------------------
+"Dựa trên các ý chính sau do tôi tự tổng hợp:
+[DÁN CÁC GẠCH ĐẦU DÒNG / SỐ LIỆU CỦA BẠN VÀO ĐÂY]
+
+Hãy viết thành một mục tiểu luận theo phong cách học thuật tiếng Việt:
+- Văn phong khách quan, mạch lạc, không dùng từ ngữ khẩu ngữ.
+- Mỗi đoạn văn có câu chủ đề rõ ràng và liên kết logic với đoạn trước.
+- Giữ nguyên chính xác các con số tôi cung cấp, không tự thêm số liệu lạ."
+
+----------------------------------------------------------------------
+3. PROMPT RÀ SOÁT LẬP LUẬN, CHÍNH TẢ VÀ CHUẨN HÓA TRÍCH DẪN
+----------------------------------------------------------------------
+"Hãy đóng vai người phản biện học thuật, đọc kỹ đoạn tiểu luận dưới đây
+và chỉ ra:
+1. Những chỗ lập luận còn yếu, trùng lặp hoặc thiếu dẫn chứng.
+2. Lỗi chính tả, diễn đạt lủng củng hoặc lặp từ.
+3. Gợi ý cách viết lại gọn gàng, thuyết phục hơn mà không làm đổi ý gốc.
+4. Kiểm tra cách trình bày trích dẫn theo chuẩn [APA 7 / IEEE / Harvard].
+
+Nội dung cần rà soát:
+[DÁN NỘI DUNG CỦA BẠN VÀO ĐÂY]"
+
+----------------------------------------------------------------------
+4. NGUYÊN TẮC TRUNG THỰC HỌC THUẬT KHI DÙNG AI
+----------------------------------------------------------------------
+- AI chỉ là công cụ hỗ trợ gợi ý dàn ý, diễn đạt và rà soát lỗi.
+- Luôn tự kiểm chứng mọi số liệu, điều luật và nguồn tài liệu tham khảo
+  từ giáo trình, tạp chí khoa học hoặc cổng thông tin chính thức.
+- Chỉnh sửa lại văn phong theo đúng hiểu biết của bạn và tuân thủ quy
+  định về sử dụng AI của trường/khoa nơi bạn theo học.
+======================================================================

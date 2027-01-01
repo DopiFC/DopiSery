@@ -670,10 +670,10 @@ export const GuidePage: React.FC<GuidePageProps> = ({
         </section>
       )}
 
-      {/* ==================== PHẦN 3: KHO TÀI LIỆU CÔNG CỤ (COMING SOON) ==================== */}
+      {/* ==================== PHẦN 3: KHO TÀI LIỆU CÔNG CỤ (MỞ THỬ NGHIỆM BETA) ==================== */}
       {showLibrarySection && (
         <section id="guide-library" className="scroll-mt-24">
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-amber-200/90 dark:border-amber-900/60 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-blue-200/90 dark:border-blue-900/60 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-sm">
                 <Library className="w-6 h-6" />
@@ -683,25 +683,25 @@ export const GuidePage: React.FC<GuidePageProps> = ({
                   <span className="text-xs font-extrabold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
                     Phần 3 • Kho tài liệu công cụ
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/70 text-[10px] font-extrabold uppercase tracking-wider">
-                    <Clock className="w-3 h-3" />
-                    COMING SOON
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/70 text-[10px] font-extrabold uppercase tracking-wider">
+                    <Sparkles className="w-3 h-3" />
+                    Mở thử nghiệm (Beta)
                   </span>
                 </div>
                 <h2 className="text-lg sm:text-xl font-extrabold text-[#0B132B] dark:text-white">
-                  Kho tài liệu công cụ – DopiSery Library (Chưa hỗ trợ tải tài liệu)
+                  Kho tài liệu công cụ – DopiSery Library
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-                  Chuyên mục <strong>Kho tài liệu công cụ</strong> hiện đang trong giai đoạn phát triển (<strong>Coming Soon</strong>) và <strong>chưa hỗ trợ đăng tải hay tải xuống tài liệu</strong>. Khi ra mắt chính thức, quản trị viên sẽ đăng tải các biểu mẫu, tệp Excel, Word, PDF và tài nguyên văn phòng miễn phí kèm hướng dẫn tra cứu cụ thể tại đây.
+                  Chuyên mục <strong>Kho tài liệu công cụ</strong> hiện đã mở thử nghiệm với tệp Notepad mẫu đầu tiên trong mục <strong>Tài liệu prompt AI viết tiểu luận</strong> (hỗ trợ xem nhanh nội dung và tải xuống miễn phí <code>.txt</code>). Các danh mục biểu mẫu Word, Excel, PDF khác đang được quản trị viên tiếp tục chuẩn bị và bổ sung dần.
                 </p>
               </div>
             </div>
 
             <AppLink
               to="library"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 text-[#0B132B] dark:text-slate-100 hover:text-[#2563EB] dark:hover:text-blue-300 border border-slate-200 dark:border-slate-700 text-xs font-bold transition shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#2563EB] dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold transition shrink-0 cursor-pointer"
             >
-              <span>Xem trang Kho tài liệu</span>
+              <span>Mở Kho tài liệu</span>
               <ChevronRight className="w-4 h-4" />
             </AppLink>
           </div>

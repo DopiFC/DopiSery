@@ -16,7 +16,6 @@ import {
   Briefcase,
   TrendingUp,
   Library,
-  Clock,
 } from 'lucide-react';
 import { ToolId } from '../types';
 import {
@@ -461,13 +460,12 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                     <span className="text-sm font-bold text-[#0B132B] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-blue-300">
                       Kho tài liệu công cụ
                     </span>
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/70 shrink-0">
-                      <Clock className="w-2.5 h-2.5" />
-                      Coming Soon
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/70 shrink-0">
+                      Beta
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                    DopiSery Library • Tài liệu & biểu mẫu miễn phí
+                    DopiSery Library • Prompt AI & tài liệu miễn phí
                   </p>
                 </div>
               </div>
@@ -604,7 +602,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
 
           <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 px-1">
             <span>DopiSery • Document & Finance Tools</span>
-            <span className="font-medium">v3.1.0</span>
+            <span className="font-medium">v3.2.0</span>
           </div>
         </div>
       </aside>

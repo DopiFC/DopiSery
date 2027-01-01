@@ -7,7 +7,6 @@ import {
   Library,
   Landmark,
   ShieldCheck,
-  Clock,
   FileText,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
@@ -41,7 +40,7 @@ export const Footer: React.FC<FooterProps> = ({
             </p>
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
               <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60">
-                Phiên bản v3.1.0
+                Phiên bản v3.2.0
               </span>
               <span>•</span>
               <span>Miễn phí, không cần tài khoản</span>
@@ -79,9 +78,8 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   <Library className="w-3.5 h-3.5 text-blue-500" />
                   <span>Kho tài liệu công cụ</span>
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">
-                    <Clock className="w-2.5 h-2.5" />
-                    Soon
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300">
+                    Beta
                   </span>
                 </AppLink>
               </li>
@@ -169,7 +167,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Copyright & Legal Bar */}
         <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
           <p className="text-center sm:text-left">
-            © 2026 DopiSery – Smart Document Tools. Đồng hành cùng bạn trong công việc và học tập.
+            © 2027 DopiSery – Smart Document Tools. Đồng hành cùng bạn trong công việc và học tập.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <AppLink to="library" className="hover:text-[#2563EB] dark:hover:text-blue-400 transition">
